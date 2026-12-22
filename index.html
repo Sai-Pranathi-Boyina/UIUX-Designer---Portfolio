@@ -1410,8 +1410,8 @@
         .room-touchpoint:focus-visible { outline: 2px solid #244735; outline-offset: 1px; }
         @media (prefers-reduced-motion: reduce) { .touchpoint-dot, .touchpoint-dot::after, .touchpoint-label { transition: none; } }
     </style>
-    <link rel="stylesheet" href="mobile.css?v=20261121-reveal">
-    <link rel="stylesheet" href="room-lighting.css?v=20261118-shared-ui-glass">
+    <link rel="stylesheet" href="mobile.css?v=20261222-sheet">
+    <link rel="stylesheet" href="room-lighting.css?v=20261222-sheet">
 </head>
 <body data-room-mode="night">
     <div id="canvas-container"></div>
@@ -2199,10 +2199,34 @@
 
         // Perspective Camera
         const compactViewport = window.matchMedia('(max-width: 900px)');
+        // Compact layouts: size of each subject, in viewport heights at its base FOV.
+        const compactSubjects = [[1.08,.9], [1.33,.98], [.36,.62], [1.29,1.02], [.72,.95], [.4,.75]];
+        // Replacement camera poses where the desktop pose leaves room for side copy.
+        const compactPoses = {
+            0: { cameraPos: [8.60, 2.35, -0.25], cameraTarget: [0.76, 1.55, -0.55] },
+            4: { cameraPos: [2.45, 2.30, -1.70], cameraTarget: [-2.70, 2.25, -1.70] }
+        };
+        function sectionPose(index) {
+            return compactViewport.matches ? {...sectionsData[index], ...compactPoses[index]} : {...sectionsData[index]};
+        }
+        // The part of the screen left uncovered by the sheet and tab bar (see mobile.css).
+        function compactStage(index) {
+            const W = window.innerWidth, H = window.innerHeight;
+            const tabs = document.getElementById('mobile-section-controls')?.offsetHeight || 64;
+            if (H < 520 && W > H) return { x: 0, y: 0, w: W * .5, h: H - tabs };
+            if (index === 0) {
+                const hero = document.getElementById('hero-panel')?.offsetHeight || H * .4;
+                return { x: 0, y: 0, w: W, h: H - tabs - hero };
+            }
+            if (index === 5) return { x: 0, y: 64, w: W, h: H - tabs - 72 };
+            return { x: 0, y: 48, w: W, h: H * .4 - 48 };
+        }
         function responsiveFov(base) {
-            // Frame each physical object for portrait rather than a generic desktop crop.
-            const referenceAspect = [1.5, 1.4, .7, 1.5, 1.15, .62][typeof currentSection === 'undefined' ? 0 : currentSection];
-            return compactViewport.matches ? Math.min(95, 2 * Math.atan(Math.tan(base*Math.PI/360) * Math.max(1, referenceAspect/(window.innerWidth/window.innerHeight))) * 180/Math.PI) : base;
+            if (!compactViewport.matches) return base;
+            const index = typeof currentSection === 'undefined' ? 0 : currentSection;
+            const stage = compactStage(index), [w, h] = compactSubjects[index], H = window.innerHeight;
+            const scale = Math.max(w * H / (stage.w * .94), h * H / stage.h);
+            return Math.min(95, 2 * Math.atan(Math.tan(base * Math.PI / 360) * scale) * 180 / Math.PI);
         }
         const camera = new THREE.PerspectiveCamera(46.0, window.innerWidth / window.innerHeight, 0.1, 100);
         // Start from high 3/4 isometric room view (starting scene)
@@ -2268,8 +2292,8 @@
                 controls.maxAzimuthAngle = 2.25;
             } else {
                 const pose = index === 2 ? experienceCameraPose() : null;
-                const position = pose ? pose.position : sectionsData[index].cameraPos;
-                const target = pose ? pose.target : sectionsData[index].cameraTarget;
+                const position = pose ? pose.position : sectionPose(index).cameraPos;
+                const target = pose ? pose.target : sectionPose(index).cameraTarget;
                 const offset = new THREE.Vector3().fromArray(position).sub(new THREE.Vector3().fromArray(target));
                 const orbit = new THREE.Spherical().setFromVector3(offset);
                 const horizontal = index === 5 ? .32 : .42;
@@ -3416,13 +3440,14 @@
                 // Starts immediately from the high 3/4 isometric room view [7.8, 5.3, -4.5] (first frame)
                 // and glides with zero delay to the ending pose [8.60, 2.35, -0.25] (fov 46.0)
                 const duration = 2400;
+                const home = sectionPose(0);
 
                 new TWEEN.Tween(camera.position)
-                    .to({ x: 8.60, y: 2.35, z: -0.25 }, duration)
+                    .to({ x: home.cameraPos[0], y: home.cameraPos[1], z: home.cameraPos[2] }, duration)
                     .easing(TWEEN.Easing.Cubic.InOut)
                     .start();
                 new TWEEN.Tween(controls.target)
-                    .to({ x: 0.76, y: 1.80, z: -1.50 }, duration)
+                    .to({ x: home.cameraTarget[0], y: home.cameraTarget[1], z: home.cameraTarget[2] }, duration)
                     .easing(TWEEN.Easing.Cubic.InOut)
                     .onComplete(() => {
                         controls.enabled = true;
@@ -3774,8 +3799,8 @@
             const pIdx = projectsData.findIndex(p => p.id === slug);
             if (pIdx !== -1) {
                 curProjectIdx = pIdx;
-                showToast('Project: ' + projectsData[pIdx].title);
-            } else if (slug === '') {
+                if (!compactViewport.matches) showToast('Project: ' + projectsData[pIdx].title);
+            } else if (slug === '' && !compactViewport.matches) {
                 showToast('Explore all projects');
             }
             drawMonitorScreen();
@@ -3893,7 +3918,7 @@
             drawMonitorScreen();
             document.getElementById('monitor-controls').hidden = index !== 3;
 
-            const data = {...sectionsData[index]};
+            const data = sectionPose(index);
             if (index === 2) {
                 const pose = experienceCameraPose();
                 if (pose) {
@@ -5014,6 +5039,8 @@
             if (!pressedSkillTarget) resetCursorDepth();
         });
 
+        const compactOffset = new THREE.Vector2();
+        let compactOffsetReady = false;
         function updateCursorDepth(delta) {
             if (!cursorMotionAllowed.matches || cursorReducedMotion.matches) {
                 cursorDepthTarget.set(0, 0);
@@ -5030,10 +5057,14 @@
             parallaxCamera.position.addScaledVector(cursorUp, cursorDepth.y * amount * .65);
             if (currentSection !== 5) parallaxCamera.lookAt(controls.target);
             if (compactViewport.matches) {
-                const landscape = window.innerHeight < 520;
-                parallaxCamera.setViewOffset(window.innerWidth, window.innerHeight,
-                    landscape && (currentSection === 0 || document.body.dataset.mobileDetails === 'true') ? window.innerWidth*.24 : 0,
-                    landscape ? 0 : window.innerHeight * (currentSection === 0 ? .24 : document.body.dataset.mobileDetails === 'true' ? .22 : .04), window.innerWidth, window.innerHeight);
+                // Glide the subject to the middle of the uncovered stage.
+                const W = window.innerWidth, H = window.innerHeight, stage = compactStage(currentSection);
+                const x = (W - stage.w) / 2 - stage.x, y = (H - stage.h) / 2 - stage.y;
+                const ease = compactOffsetReady && !cursorReducedMotion.matches ? 1 - Math.exp(-6 * delta) : 1;
+                compactOffset.x += (x - compactOffset.x) * ease;
+                compactOffset.y += (y - compactOffset.y) * ease;
+                compactOffsetReady = true;
+                parallaxCamera.setViewOffset(W, H, compactOffset.x, compactOffset.y, W, H);
             }
             parallaxCamera.updateMatrixWorld();
         }
@@ -5093,12 +5124,13 @@
         // Responsive Resizing
         window.addEventListener('resize', () => {
             camera.aspect = window.innerWidth / window.innerHeight;
-            camera.fov = responsiveFov(sectionsData[currentSection].fov);
+            camera.fov = responsiveFov(currentSection === 2 && compactViewport.matches
+                ? experienceCameraPose()?.fov ?? sectionsData[2].fov : sectionsData[currentSection].fov);
             camera.updateProjectionMatrix();
             renderer.setSize(window.innerWidth, window.innerHeight);
             renderer.setPixelRatio(roomPixelRatio());
         });
     </script>
-    <script src="mobile.js?v=20261121-reveal"></script>
+    <script src="mobile.js?v=20261222-sheet"></script>
 </body>
 </html>

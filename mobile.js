@@ -1,125 +1,150 @@
 /* Native, scrollable counterparts to the room's screens on compact viewports. */
 (() => {
     const media = window.matchMedia('(max-width: 900px)');
-    const sheet = document.createElement('section');
-    sheet.id = 'mobile-content'; sheet.hidden = true; sheet.setAttribute('aria-label', 'Section details');
-    const pager = document.createElement('nav');
-    pager.id = 'mobile-section-controls'; pager.setAttribute('aria-label', 'Section navigation');
-    let previousSection = -1;
-    let revealAnimation = null;
-    document.body.append(sheet, pager);
-    const order = [1,3,2,4,5];
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-    // Keep physical badges and the phone interactive. Dense screen content gets
-    // a readable native surface after the camera arrives at its object.
-    function screenBounds(section) {
-        const mesh = section===1 ? laptopScreenMesh : section===3 ? monitorScreenMesh : null;
-        if(!mesh) return null;
-        mesh.updateWorldMatrix(true, false);
-        mesh.geometry.computeBoundingBox();
-        const box=mesh.geometry.boundingBox;
-        const points=[];
-        for(const x of [box.min.x,box.max.x]) for(const y of [box.min.y,box.max.y]) for(const z of [box.min.z,box.max.z]) {
-            const p=new THREE.Vector3(x,y,z).applyMatrix4(mesh.matrixWorld).project(parallaxCamera);
-            points.push({x:(p.x+1)*innerWidth/2,y:(1-p.y)*innerHeight/2});
-        }
-        const left=Math.min(...points.map(p=>p.x)), top=Math.min(...points.map(p=>p.y));
-        return {left,top,width:Math.max(...points.map(p=>p.x))-left,height:Math.max(...points.map(p=>p.y))-top};
-    }
-    function revealReadableSurface(section) {
-        if(!media.matches || sectionCameraMoving || currentSection!==section || ![1,3,4].includes(section) || !sheet.hidden) return;
-        const source=screenBounds(section);
-        // Approximately 12px minimum for the screens' smallest useful text.
-        const readableWidth=section===1?680:760;
-        if(section!==4 && source && source.width>=readableWidth) return;
-        document.body.dataset.mobileDetails='true';
-        sheet.hidden=false;
-        const target=sheet.getBoundingClientRect();
-        if(!reducedMotion.matches && section!==4) {
-            const from=source ? {
-                transform:`translate(${source.left+source.width/2-target.left-target.width/2}px, ${source.top+source.height/2-target.top-target.height/2}px) scale(${Math.min(1,source.width/target.width)}, ${Math.min(1,source.height/target.height)})`, opacity:0
-            } : {transform:'translateY(24px)',opacity:0};
-            revealAnimation=sheet.animate([from,{transform:'none',opacity:1}],{duration:340,easing:'cubic-bezier(.2,.8,.2,1)'});
-        }
-    }
-    const icons = {
-        1:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M2 21h20M9 17v4m6-4v4"/>',
+    const names = ['Home','Skills','Experience','Projects','Education','Contact'];
+    const order = [0,1,3,2,4,5];
+    const paths = {
+        0:'<path d="m3 11 9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
+        1:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M2 21h20"/>',
         3:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 9v12"/>',
         2:'<rect x="5" y="4" width="14" height="18" rx="3"/><path d="M9 4V2h6v2M9 16h6M9 12h6"/>',
         4:'<path d="m2 9 10-5 10 5-10 5-10-5Zm4 2v7c4 3 8 3 12 0v-7m4-2v7"/>',
-        5:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 5h4m-3 14h2"/>'
+        5:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 5h4m-3 14h2"/>',
+        up:'<path d="m6 15 6-6 6 6"/>',
+        next:'<path d="m9 6 6 6-6 6"/>',
+        back:'<path d="M19 12H5m6-6-6 6 6 6"/>'
     };
-    const icon = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[n]}</svg>`;
-    const chrome = title => `<div class="mobile-window-bar"><span aria-hidden="true"><i></i><i></i><i></i></span><span>${title}</span><span aria-hidden="true">↗</span></div>`;
-    const names = ['Home','Skills','Experience','Projects','Education','Contact'];
+    const icon = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[n]}</svg>`;
     const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    const link = (url, label) => `<a class="mobile-action" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
-    const list = values => `<ul>${values.map(v=>`<li>${esc(v)}</li>`).join('')}</ul>`;
-    function projectCard(p, detail=false) {
-        const cover = monitorImages[p.id === 'cms-websites' ? 'vibrantvista' : p.id].getAttribute('src');
-        const inner = `<img class="mobile-cover" src="${esc(cover)}" alt="${esc(p.title)} preview" loading="lazy"><h3>${esc(p.title)}</h3><p class="mobile-muted">${esc(p.subtitle)}</p>`;
-        if (!detail) return `<button class="mobile-card mobile-project" data-project="${esc(p.id)}">${inner}<span class="mobile-action">Explore project</span></button>`;
-        return `<article class="mobile-card">${inner}<p>${esc(p.desc)}</p>${list(p.highlights)}<p class="mobile-muted">${esc(p.tools.join(' · '))}</p>${link(p.link,p.ctaText)}${p.id==='cms-websites' ? '<p>'+link('https://dityajewellery.great-site.net','Visit Ditya Jewellery ↗')+'</p>' : ''}</article>`;
-    }
-    window.syncMobilePortfolio = function(reset = true) {
-        if (!media.matches) {
-            revealAnimation?.cancel(); sheet.hidden=true;
-            previousSection=-1;
-            delete document.body.dataset.mobileSection; delete document.body.dataset.mobileDetails; return;
-        }
-        const changed=previousSection!==currentSection;
-        if(changed || sectionCameraMoving) {
-            revealAnimation?.cancel();
-            previousSection=currentSection; sheet.hidden=true;
-            document.body.dataset.mobileDetails='false';
-        }
-        document.body.dataset.mobileSection = currentSection;
-        pager.innerHTML = order.map(n=>`<button data-section="${n}" aria-label="${names[n]}" ${n===currentSection?'aria-current="page"':''}>${icon(n)}<span>${names[n]}</span></button>`).join('');
-        sheet.setAttribute('aria-label', names[currentSection]);
-        let html = [1,3].includes(currentSection) ? chrome(currentSection===1?'Skills · Design workspace':'Projects · Figma') : '';
-        html+=`<h2>${names[currentSection]}</h2>`;
-        if (currentSection===1) {
-            html+='<div class="mobile-skill-origin">Design → Build → Deliver</div>';
-            if(activeSkillTab!=='all') html+='<button class="mobile-action" data-skill="all">← Skills overview</button>';
-            html+='<div class="mobile-skill-tree">'+skillsCategories.filter(c=>activeSkillTab==='all'||c.id===activeSkillTab).map(c=>`<article class="mobile-card mobile-skill" style="--skill-color:${c.color}"><button data-skill="${c.id}">${esc(c.title)} ↗</button><p>${esc(c.description)}</p>${activeSkillTab==='all'?'':list(c.skills)+`<p class="mobile-muted">${esc(c.tools)}</p><p>${esc(c.outcome)}</p>`}</article>`).join('')+'</div>';
-        } else if(currentSection===3) {
-            const p=projectsData.find(p=>p.id===activeProjectSlug);
-            html+=p?'<button class="mobile-action" data-project="">← All projects</button>'+projectCard(p,true):projectsData.map(p=>projectCard(p)).join('');
-        } else if(currentSection===4) {
-            html+=Array.from(document.querySelectorAll('#edu-cards-col .edu-callout-card')).map(card=>`<article class="mobile-card"><h3>${esc(card.querySelector('.edu-card-title').textContent)}</h3><p class="mobile-muted">${esc(card.querySelector('.edu-card-badge').textContent)}</p><p>${esc(card.querySelector('.edu-card-inst').textContent)}</p><p>${esc(card.querySelector('.edu-card-grade').textContent)}</p></article>`).join('');
-        }
+    const link = (url, label, style='') => `<a class="mobile-action ${style}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
+    const tags = values => `<ul class="mobile-tags">${values.map(v=>`<li>${esc(v)}</li>`).join('')}</ul>`;
+    const chip = (attribute, id, label, active) => `<button type="button" data-${attribute}="${esc(id)}" aria-pressed="${active}">${esc(label)}</button>`;
 
-        sheet.innerHTML=html;
-        if (!sectionCameraMoving) revealReadableSurface(currentSection);
-        if(reset) sheet.scrollTop=0;
-        const active=document.querySelector('.nav-link.active');
-        if(active) active.scrollIntoView({block:'nearest',inline:'nearest',behavior:'auto'});
+    const sheet = document.createElement('section');
+    sheet.id = 'mobile-content'; sheet.hidden = true;
+    sheet.innerHTML = `<div class="mobile-head"><h2></h2><button type="button" class="mobile-expand" aria-expanded="false">${icon('up')}</button></div><div class="mobile-chips" role="group"></div><div class="mobile-scroll"></div>`;
+    const title = sheet.querySelector('h2');
+    const expand = sheet.querySelector('.mobile-expand');
+    const chips = sheet.querySelector('.mobile-chips');
+    const body = sheet.querySelector('.mobile-scroll');
+    const pager = document.createElement('nav');
+    pager.id = 'mobile-section-controls'; pager.setAttribute('aria-label', 'Section navigation');
+    pager.innerHTML = order.map(n=>`<button type="button" data-section="${n}"><i>${icon(n)}</i><span>${names[n]}</span></button>`).join('');
+    document.body.append(sheet, pager);
+    // Held sideways, the 3D phone is too small to read, so Contact gets a sheet too.
+    const sideways = matchMedia('(max-height: 519px) and (orientation: landscape)');
+    let previousSection = -1, renderedHtml = null;
+
+    function setExpanded(open) {
+        sheet.classList.toggle('expanded', open);
+        expand.setAttribute('aria-expanded', String(open));
+        expand.setAttribute('aria-label', open ? 'Show the room' : 'Expand details');
+    }
+
+    const cover = p => `<img class="mobile-cover" src="${esc(monitorImages[p.id === 'cms-websites' ? 'vibrantvista' : p.id].getAttribute('src'))}" alt="${esc(p.title)} preview">`;
+    // Each view returns the sheet's chips (optional) and scrolling content.
+    const views = {
+        1() {
+            const shown = skillsCategories.filter(c=>activeSkillTab==='all' || c.id===activeSkillTab);
+            return {
+                chips: chip('skill','all','Overview',activeSkillTab==='all') + skillsCategories.map(c=>chip('skill',c.id,c.short,c.id===activeSkillTab)).join(''),
+                html: `<div class="${shown.length>1?'mobile-grid':''}">` + shown.map(c=>`<article class="mobile-card"><h3>${esc(c.title)}</h3><p>${esc(c.description)}</p>${tags(c.skills)}${shown.length>1?'':`<p>${esc(c.outcome)}</p><p class="mobile-muted">${esc(c.tools)}</p>`}</article>`).join('') + '</div>'
+            };
+        },
+        2() {
+            const key = experienceOrder[activeExperienceIndex], job = portfolioExperience[key];
+            return {
+                accent: job.colors[0] === '#df681c' ? job.colors[1] : job.colors[0],
+                chips: experienceOrder.map((id,i)=>chip('company',i,portfolioExperience[id].name,id===key)).join(''),
+                html: `<div class="mobile-role"><h3>${esc(job.role)}</h3><p class="mobile-muted">${esc(job.dates.toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase()).replace('—','–'))}</p></div>`
+                    + `<ul class="mobile-points">${job.points.map(([head,detail])=>`<li><strong>${esc(head)}</strong><p>${esc(detail)}</p></li>`).join('')}</ul>`
+                    + link(job.website,`Visit ${new URL(job.website).hostname} ↗`,'primary')
+            };
+        },
+        3() {
+            const p = projectsData.find(p=>p.id===activeProjectSlug);
+            if (p) return { html: `<button type="button" class="mobile-back" data-project="">${icon('back')}All projects</button><article class="mobile-detail">${cover(p)}<h3>${esc(p.title)}</h3><p class="mobile-muted">${esc(p.subtitle)}</p><p>${esc(p.desc)}</p>${tags(p.highlights)}<p class="mobile-muted">Tools: ${esc(p.tools.join(', '))}</p>${link(p.link,p.id==='cms-websites'?'Visit VibrantVista ↗':p.ctaText,'primary')}${p.id==='cms-websites'?link('https://dityajewellery.great-site.net','Visit Ditya Jewellery ↗'):''}</article>` };
+            return { html: '<div class="mobile-grid">' + projectsData.map(p=>`<button type="button" class="mobile-card mobile-project" data-project="${esc(p.id)}">${cover(p)}<span><span><strong>${esc(p.title)}</strong><small>${esc(p.subtitle)}</small></span>${icon('next')}</span></button>`).join('') + '</div>'
+                + link(document.getElementById('monitor-behance-link').href,'View all work on Behance ↗') };
+        },
+        4() {
+            const text = (card, name) => esc(card.querySelector('.edu-card-'+name).textContent);
+            return { html: [...document.querySelectorAll('#edu-cards-col .edu-callout-card')].map(card=>`<article class="mobile-card"><h3>${text(card,'title')}</h3><p>${text(card,'inst')}</p><div class="mobile-edu-meta"><span>${text(card,'badge')}</span><span>${text(card,'grade')}</span></div></article>`).join('') };
+        },
+        5() {
+            if (!sideways.matches) return null;
+            return { html: `<a class="mobile-action primary" href="mailto:boyinasaipranathi@gmail.com">Email me</a>`
+                + link('https://www.linkedin.com/in/sai-pranathi-boyina-193ba723b/','LinkedIn ↗')
+                + link('Boyina_Sai_Pranathi_CV.pdf','Resume (PDF) ↗')
+                + link(BEHANCE_PROFILE_URL,'Behance ↗') };
+        }
     };
-    window.onPortfolioSectionLanded = () => revealReadableSurface(currentSection);
+
+    window.syncMobilePortfolio = function() {
+        if (!media.matches) {
+            sheet.hidden = true; previousSection = -1;
+            delete document.body.dataset.mobileSection;
+            return;
+        }
+        const changed = previousSection !== currentSection;
+        previousSection = currentSection;
+        document.body.dataset.mobileSection = currentSection;
+        pager.querySelectorAll('button').forEach(button=>{
+            if (Number(button.dataset.section) === currentSection) button.setAttribute('aria-current','page');
+            else button.removeAttribute('aria-current');
+        });
+        // Home uses the hero panel; Contact normally uses the phone itself.
+        const view = views[currentSection]?.();
+        sheet.hidden = !view;
+        if (!view) return;
+        if (changed) setExpanded(false);
+        title.textContent = names[currentSection];
+        sheet.setAttribute('aria-label', names[currentSection]);
+        sheet.style.setProperty('--chip', view.accent || '#244735');
+        const chipScroll = changed ? 0 : chips.scrollLeft;
+        chips.hidden = !view.chips;
+        chips.style.display = view.chips ? '' : 'none';
+        chips.classList.toggle('even', currentSection === 2);
+        chips.innerHTML = view.chips || '';
+        chips.scrollLeft = chipScroll;
+        if (renderedHtml !== view.html) {
+            body.innerHTML = renderedHtml = view.html;
+            body.scrollTop = 0;
+        }
+        if (changed) {
+            body.scrollTop = 0;
+            if (!reducedMotion.matches) sheet.animate([{transform:'translateY(60px)',opacity:0},{transform:'none',opacity:1}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'});
+        }
+    };
+
+    expand.addEventListener('click',()=>setExpanded(!sheet.classList.contains('expanded')));
     sheet.addEventListener('click',event=>{
-        const project=event.target.closest('[data-project]');
-        const skill=event.target.closest('[data-skill]');
-        if(project) { showProject(project.dataset.project); sheet.querySelector('button, a')?.focus({preventScroll:true}); }
-        if(skill) { setSkillTab(skill.dataset.skill); sheet.querySelector('button')?.focus({preventScroll:true}); }
+        const target = event.target.closest('[data-project], [data-skill], [data-company]');
+        if (!target) return;
+        const {project, skill, company} = target.dataset;
+        if (project !== undefined) {
+            showProject(project);
+            setExpanded(project !== '');
+            body.querySelector('button')?.focus({preventScroll:true});
+            return;
+        }
+        if (skill !== undefined) setSkillTab(skill);
+        else selectExperienceBadge(Number(company));
+        // The chips were redrawn, so restore focus and reveal the chosen one.
+        const active = chips.querySelector('[aria-pressed="true"]');
+        active?.focus({preventScroll:true});
+        active?.scrollIntoView({block:'nearest',inline:'center',behavior:reducedMotion.matches?'auto':'smooth'});
     });
     pager.addEventListener('click',event=>{
-        const button=event.target.closest('[data-section]');
-        if(button) goToSection(Number(button.dataset.section));
+        const button = event.target.closest('[data-section]');
+        if (button) goToSection(Number(button.dataset.section));
     });
     document.querySelectorAll('.nav-link').forEach(a=>{
-        a.setAttribute('role','button');a.tabIndex=0;
+        a.setAttribute('role','button'); a.tabIndex=0;
         a.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();a.click();}});
     });
     media.addEventListener('change',()=>{syncMobilePortfolio();goToSection(currentSection);});
-    let resizeTimer;
-    addEventListener('resize',()=>{
-        clearTimeout(resizeTimer);
-        resizeTimer=setTimeout(()=>{
-            if(!media.matches) return;
-            revealAnimation?.cancel(); sheet.hidden=true;
-            document.body.dataset.mobileDetails='false';
-            revealReadableSurface(currentSection);
-        },180);
-    });
+    sideways.addEventListener('change',()=>syncMobilePortfolio());
     syncMobilePortfolio();
 })();
