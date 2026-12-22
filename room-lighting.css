@@ -110,26 +110,3 @@ body[data-room-mode="night"] .education-lines-overlay circle {
         filter: blur(14px);
     }
 }
-@media (max-width: 900px) {
-    #room-theme-toggle {
-        top: calc(12px + env(safe-area-inset-top, 0px));
-        right: 12px;
-        width: 96px;
-        height: 48px;
-    }
-    /* The hero copy sits on an ivory sheet here, not directly on the dark room. */
-    body[data-room-mode="night"] .hero-panel-wrapper {
-        --text-charcoal: #242522;
-        --text-muted: #5b5c57;
-    }
-    body[data-room-mode="night"] .hero-kicker,
-    body[data-room-mode="night"] .type-cursor { color: var(--accent-green); }
-    body[data-room-mode="night"] .hero-heading,
-    body[data-room-mode="night"] .hero-lead { text-shadow: none; }
-    body[data-room-mode="night"] .hero-buttons .btn-primary-hero { box-shadow: none; }
-    body[data-room-mode="night"] .hero-buttons .btn-secondary-hero { background: transparent; }
-}
-@media (max-width: 900px) and (max-height: 519px) and (orientation: landscape) {
-    /* The sheet takes the right half, so keep the toggle over the room. */
-    #room-theme-toggle { right: auto; left: calc(12px + env(safe-area-inset-left, 0px)); }
-}
