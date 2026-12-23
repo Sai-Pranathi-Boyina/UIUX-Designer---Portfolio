@@ -42,6 +42,8 @@
 @media (max-width: 900px) {
     #room-bubble { max-width: 210px; font-size: 14px; }
 }
+/* On smaller laptops the full label would cover the menu. */
+@media (min-width: 901px) and (max-width: 1320px) { #undock-btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 @media (prefers-reduced-motion: reduce) { #loader, #loader-lit, #room-bubble, .live-monitor-preview iframe { transition: none; } }
 
 /* The wardrobe's right edge sits a fixed share of the height from centre, so the

@@ -126,7 +126,8 @@ window.createRoomLife = function ({ THREE, scene, findNode, camera, atHome, redu
         const half = bubble.offsetWidth / 2 + 12;
         const x = (mark.x + 1) * innerWidth / 2;
         bubble.style.left = `${Math.min(innerWidth - half, Math.max(half, x))}px`;
-        bubble.style.top = `${(1 - mark.y) * innerHeight / 2 - 14}px`;
+        // Never tuck under the menu.
+        bubble.style.top = `${Math.max(bubble.offsetHeight + 78, (1 - mark.y) * innerHeight / 2 - 14)}px`;
     }
     const girl = findNode('Character | Seated Girl');
     return {
