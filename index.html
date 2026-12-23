@@ -2185,6 +2185,7 @@
     <script src="ui-icons.js?v=20261113-behance"></script>
     <script src="experience-badge.js?v=20261223-smooth"></script>
     <script src="skills-screen.js?v=20261109-outline"></script>
+    <script src="phone-clock.js?v=20261223-glass"></script>
     <script src="monitor-desktop.js?v=20261223-smooth"></script>
     <script src="room-accents.js?v=20261117-pear3"></script>
     <script src="room-lighting.js?v=20261223-smooth"></script>
@@ -2996,7 +2997,8 @@
         let lastPhoneMinute = '';
         function updatePhoneDisplays() {
             const minute=formatCurrentPhoneTime();
-            if (phoneCtx && !document.hidden && minute!==lastPhoneMinute) {
+            // Face down everywhere but Contact, so only the first draw and Contact need it.
+            if (phoneCtx && !document.hidden && minute!==lastPhoneMinute && (!lastPhoneMinute || currentSection===5)) {
                 lastPhoneMinute=minute;
                 drawPhoneScreen();
             }
@@ -3024,10 +3026,10 @@
 
         const phoneWallpaper = new Image();
         phoneWallpaper.onload = () => { if (phoneCtx) drawPhoneScreen(); };
-        phoneWallpaper.src = 'ios27-lockscreen.jpg';
+        phoneWallpaper.src = 'ios27-lockscreen.jpg?v=20261223-vivid';
 
         // Placed so the front petal crosses the foot of the clock, as on an iPhone.
-        const PHONE_WALLPAPER = {x:-36, y:-280, scale:.6};
+        const PHONE_WALLPAPER = {x:-36, y:-254, scale:.6};
         function drawPhoneWallpaper(ctx) {
             ctx.fillStyle='#151824';ctx.fillRect(0,0,720,1440);
             if (phoneWallpaper.complete && phoneWallpaper.naturalWidth) {
@@ -3050,135 +3052,8 @@
             }
             ctx.lineTo(...points[points.length-1]);
         }
-        // The tall iOS lock-screen numerals, drawn as paths. Apple's font cannot be
-        // redistributed, and paths look the same on every device.
-        // Each digit is a centre line in a w × h box, stroked with an even weight.
-        function traceClockDigit(ctx, digit, w, h, weight) {
-            const r = w*.55, k = .58, half = weight/2;
-            // Fractions of the full digit height, for a stroke's outer top or bottom edge.
-            const full = h+weight, topEdge = f => full*f, bottomEdge = f => full*f-weight, cutAt = f => full*f-half;
-            const mid = full*.495-half;
-            // Quarter turns with slightly squared shoulders, as in the iOS numerals.
-            const up = (x0, x1, y) => { // vertical at x0, over the top at y, vertical at x1
-                const c = (x0+x1)/2, d = (x1-x0)/2;
-                ctx.bezierCurveTo(x0,y+r*(1-k),c-d*k,y,c,y);
-                ctx.bezierCurveTo(c+d*k,y,x1,y+r*(1-k),x1,y+r);
-            };
-            const down = (x0, x1, y) => { // the same turn through the bottom at y
-                const c = (x0+x1)/2, d = (x1-x0)/2;
-                ctx.bezierCurveTo(x0,y-r*(1-k),c-d*k,y,c,y);
-                ctx.bezierCurveTo(c+d*k,y,x1,y-r*(1-k),x1,y-r);
-            };
-            const loop = (top, bottom) => {
-                ctx.moveTo(0,top+r); up(0,w,top); ctx.lineTo(w,bottom-r); down(w,0,bottom); ctx.closePath();
-            };
-            const six = () => {
-                ctx.moveTo(w,cutAt(.29)); ctx.lineTo(w,r); up(w,0,0);
-                ctx.lineTo(0,h-r); down(0,w,h); ctx.lineTo(w,topEdge(.36)+r); up(w,0,topEdge(.36));
-            };
-            ctx.beginPath();
-            switch (digit) {
-                case '0': loop(0,h); break;
-                case '1': ctx.moveTo(-half,full*.115); ctx.lineTo(w*.4,0); ctx.lineTo(w*.4,h+half); break;
-                case '2':
-                    ctx.moveTo(0,cutAt(.3)); ctx.lineTo(0,r); up(0,w,0); ctx.lineTo(w,h*.27);
-                    ctx.bezierCurveTo(w,h*.52,0,h*.62,0,h); ctx.lineTo(w+half,h); break;
-                case '3':
-                    ctx.moveTo(0,cutAt(.3)); ctx.lineTo(0,r); up(0,w,0); ctx.lineTo(w,mid-r);
-                    ctx.bezierCurveTo(w,mid-r*(1-k),w*.82,mid,w*.5,mid); ctx.lineTo(w*.12,mid);
-                    ctx.moveTo(w*.12,mid); ctx.lineTo(w*.5,mid);
-                    ctx.bezierCurveTo(w*.82,mid,w,mid+r*(1-k),w,mid+r);
-                    ctx.lineTo(w,h-r); down(w,0,h); ctx.lineTo(0,cutAt(.71)); break;
-                case '4':
-                    ctx.moveTo(w*.7,-h*.12); ctx.lineTo(0,bottomEdge(.79)); ctx.lineTo(w+half,bottomEdge(.79));
-                    ctx.moveTo(w*.76,cutAt(.47)); ctx.lineTo(w*.76,h+half); break;
-                case '5':
-                    ctx.moveTo(w+half*.5,0); ctx.lineTo(0,0); ctx.lineTo(0,cutAt(.58));
-                    ctx.moveTo(0,topEdge(.36)+r); up(0,w,topEdge(.36));
-                    ctx.lineTo(w,h-r); down(w,0,h); ctx.lineTo(0,cutAt(.71)); break;
-                case '6': six(); break;
-                case '7':
-                    ctx.moveTo(-half,0); ctx.lineTo(w,0); ctx.lineTo(w,h*.1);
-                    ctx.bezierCurveTo(w,h*.36,w*.3,h*.55,w*.3,h+half); break;
-                case '8': loop(0,mid); loop(mid,h); break;
-                case '9': ctx.save(); ctx.translate(w,h); ctx.rotate(Math.PI); six(); ctx.restore(); break;
-            }
-            ctx.stroke();
-        }
-
-        const phoneClockLayers = [0,1].map(() => {
-            const layer = document.createElement('canvas');
-            layer.width = 1440; layer.height = 1200;
-            return layer;
-        });
-        // Halving the wallpaper repeatedly and enlarging it again blurs it in every browser.
-        const phoneFrost = document.createElement('canvas');
-        phoneFrost.width = 360; phoneFrost.height = 720;
-        function drawIOSLockClock(ctx, top, height, date = new Date()) {
-            const chars = [...`${date.getHours()%12 || 12}:${String(date.getMinutes()).padStart(2,'0')}`];
-            // Proportions measured from an iOS lock screen.
-            const weight = height*.098, dot = height*.116, gap = height*.041, maxWidth = 624;
-            // Like iOS, keep the height and narrow the digits when there are four of them.
-            const share = c => c === '1' ? .4 : 1; // centre-line width relative to a full digit
-            const digits = chars.filter(c => c !== ':');
-            const fixed = digits.length*weight + dot + (chars.length-1)*gap;
-            const units = digits.reduce((sum,c) => sum+share(c), 0);
-            const w = Math.min(height*.23, (maxWidth-fixed)/units), h = height-weight;
-
-            const [shape, rim] = phoneClockLayers.map(layer => layer.getContext('2d'));
-            shape.setTransform(1,0,0,1,0,0); shape.clearRect(0,0,1440,1200);
-            shape.setTransform(2,0,0,2,0,0);
-            shape.save();
-            shape.beginPath(); shape.rect(0,top,720,height); shape.clip();
-            shape.fillStyle = shape.strokeStyle = '#fff';
-            shape.lineWidth = weight; shape.lineCap = 'butt'; shape.lineJoin = 'miter';
-            let x = 360-(fixed+units*w)/2;
-            for (const c of chars) {
-                if (c === ':') {
-                    shape.beginPath();
-                    for (const y of [.295,.715]) {
-                        shape.moveTo(x+dot,top+height*y);
-                        shape.arc(x+dot/2,top+height*y,dot/2,0,Math.PI*2);
-                    }
-                    shape.fill(); x += dot+gap; continue;
-                }
-                shape.save(); shape.translate(x+weight/2,top+weight/2);
-                traceClockDigit(shape,c,w,h,weight);
-                shape.restore();
-                x += w*share(c)+weight+gap;
-            }
-            shape.restore();
-
-            // Glass edge: the sliver of each shape left after subtracting a nudged copy.
-            rim.globalCompositeOperation = 'source-over';
-            rim.clearRect(0,0,1440,1200); rim.drawImage(shape.canvas,0,0);
-            rim.globalCompositeOperation = 'destination-out'; rim.drawImage(shape.canvas,2,3);
-            rim.globalCompositeOperation = 'source-in';
-            rim.fillStyle = 'rgba(255,255,255,.55)'; rim.fillRect(0,0,1440,1200);
-
-            // Frosted glass: the wallpaper blurred and brightened, under a pale veil.
-            const frost = phoneFrost.getContext('2d');
-            frost.setTransform(.5,0,0,.5,0,0);
-            frost.globalCompositeOperation = 'source-over'; drawPhoneWallpaper(frost);
-            frost.setTransform(1,0,0,1,0,0);
-            frost.globalCompositeOperation = 'copy';
-            let fw = 360, fh = 720;
-            for (let i=0;i<4;i++) { frost.drawImage(phoneFrost,0,0,fw,fh,0,0,fw/2,fh/2); fw /= 2; fh /= 2; }
-            frost.globalCompositeOperation = 'lighter';
-            frost.drawImage(phoneFrost,0,0); frost.drawImage(phoneFrost,0,0);
-            shape.globalCompositeOperation = 'source-in';
-            shape.imageSmoothingQuality = 'high';
-            shape.drawImage(phoneFrost,0,0,fw,fh,0,0,720,1440);
-            shape.globalCompositeOperation = 'source-atop';
-            const veil = shape.createLinearGradient(0,top,0,top+height);
-            veil.addColorStop(0,'rgba(226,230,255,.66)');
-            veil.addColorStop(1,'rgba(206,214,250,.54)');
-            shape.fillStyle = veil; shape.fillRect(0,0,720,600);
-            shape.globalCompositeOperation = 'source-over';
-
-            for (const layer of phoneClockLayers) ctx.drawImage(layer,0,0,720,600);
-
-            // Depth effect: put the front petal back on top of the digits.
+        // Depth effect: put the front petal back on top of the clock's feet.
+        function drawPhonePetal(ctx) {
             ctx.save();
             tracePhonePetal(ctx); ctx.lineTo(760,1440); ctx.lineTo(-40,1440); ctx.closePath(); ctx.clip();
             drawPhoneWallpaper(ctx);
@@ -3187,7 +3062,7 @@
 
         // Shared by the drawing below and the tap areas on the 3D phone.
         const PHONE_CARD_HEIGHT = 124;
-        const PHONE_CARD_Y = {email:662, linkedin:798, resume:934, behance:1070};
+        const PHONE_CARD_Y = {email:684, linkedin:817, resume:950, behance:1083};
 
         function drawPhoneScreen() {
             if (!phoneCtx) return;
@@ -3197,20 +3072,26 @@
             const font='-apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif';
             ctx.textBaseline='alphabetic';ctx.textAlign='left';
             ctx.fillStyle='#f6f7ff';ctx.font=`500 20px ${font}`;
-            drawPortfolioText(ctx,'••••',56,53);
-            ctx.textAlign='right';drawPortfolioText(ctx,'5G',590,54);
-            ctx.strokeStyle='#f6f7ff';ctx.lineWidth=2;
-            ctx.beginPath();ctx.roundRect(607,36,45,23,6);ctx.stroke();
-            ctx.fillStyle='#f6f7ff';ctx.beginPath();ctx.roundRect(611,40,35,15,3);ctx.fill();ctx.fillRect(655,43,3,9);
+            for (let i=0;i<4;i++) { // signal, with the last bar dimmed
+                ctx.globalAlpha=i===3?.35:1;
+                ctx.beginPath();ctx.roundRect(518+i*9.5,56-(7+i*4.5),6.5,7+i*4.5,2);ctx.fill();
+            }
+            ctx.globalAlpha=1;
+            ctx.textAlign='right';ctx.font=`500 24px ${font}`;drawPortfolioText(ctx,'5G',597,56);
+            ctx.save();ctx.beginPath();ctx.roundRect(607,33,45,25,8);ctx.clip();
+            ctx.fillStyle='rgba(246,247,255,.45)';ctx.fillRect(607,33,45,25);
+            ctx.fillStyle='#f6f7ff';ctx.fillRect(607,33,35,25);ctx.restore();
+            ctx.fillStyle='rgba(246,247,255,.45)';ctx.beginPath();ctx.roundRect(654,41,3,9,1.5);ctx.fill();
             ctx.fillStyle='#000';ctx.beginPath();ctx.roundRect(258,24,204,58,29);ctx.fill();
             ctx.fillStyle='#152033';ctx.beginPath();ctx.arc(432,53,9,0,Math.PI*2);ctx.fill();
 
             ctx.textAlign='center';ctx.fillStyle='#ecedfa';ctx.font=`600 32px ${font}`;
             const date=new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}).replace(',','');
             drawPortfolioText(ctx,date,360,130);
-            drawIOSLockClock(ctx,150,428);
-            ctx.fillStyle='#e6e9f5';ctx.font=`600 28px ${font}`;drawPortfolioText(ctx,'Sai Pranathi',360,610);
-            ctx.fillStyle='#bcc5db';ctx.font=`400 22px ${font}`;drawPortfolioText(ctx,'UI/UX & Product Designer',360,641);
+            drawIOSLockClock(ctx,{top:152,height:482,paintWallpaper:drawPhoneWallpaper});
+            drawPhonePetal(ctx);
+            ctx.fillStyle='#e6e9f5';ctx.font=`600 28px ${font}`;drawPortfolioText(ctx,'Sai Pranathi',360,634);
+            ctx.fillStyle='#bcc5db';ctx.font=`400 22px ${font}`;drawPortfolioText(ctx,'UI/UX & Product Designer',360,665);
 
             const rows=[
                 {y:PHONE_CARD_Y.email,icon:'mail',title:'Email',detail:'boyinasaipranathi@gmail.com',color:'#198aff'},
@@ -4049,7 +3930,7 @@
             sectionCameraMoving=true;
             currentSection = index;
             // Every navigation path returns the phone face-down outside Contact.
-            animatePhone(index === 5);
+            updatePhoneDisplays(); animatePhone(index === 5);
             screenInspection = index === 1 || index === 2 || index === 3 || index === 5;
             phoneInspection = index === 5;
             badgeInspection = index === 2;
