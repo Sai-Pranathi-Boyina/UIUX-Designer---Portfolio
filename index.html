@@ -2185,7 +2185,8 @@
     <script src="ui-icons.js?v=20261113-behance"></script>
     <script src="experience-badge.js?v=20261223-smooth"></script>
     <script src="skills-screen.js?v=20261109-outline"></script>
-    <script src="phone-clock.js?v=20261223-glass"></script>
+    <script src="phone-clock.js?v=20261223-notify"></script>
+    <script src="phone-notifications.js?v=20261223-notify"></script>
     <script src="monitor-desktop.js?v=20261223-smooth"></script>
     <script src="room-accents.js?v=20261117-pear3"></script>
     <script src="room-lighting.js?v=20261223-smooth"></script>
@@ -3061,8 +3062,8 @@
         }
 
         // Shared by the drawing below and the tap areas on the 3D phone.
-        const PHONE_CARD_HEIGHT = 124;
-        const PHONE_CARD_Y = {email:684, linkedin:817, resume:950, behance:1083};
+        const PHONE_CARD_X = 26, PHONE_CARD_HEIGHT = 124;
+        const PHONE_CARD_Y = {email:688, linkedin:826, resume:964, behance:1102};
 
         function drawPhoneScreen() {
             if (!phoneCtx) return;
@@ -3093,32 +3094,17 @@
             ctx.fillStyle='#e6e9f5';ctx.font=`600 28px ${font}`;drawPortfolioText(ctx,'Sai Pranathi',360,634);
             ctx.fillStyle='#bcc5db';ctx.font=`400 22px ${font}`;drawPortfolioText(ctx,'UI/UX & Product Designer',360,665);
 
-            const rows=[
-                {y:PHONE_CARD_Y.email,icon:'mail',title:'Email',detail:'boyinasaipranathi@gmail.com',color:'#198aff'},
-                {y:PHONE_CARD_Y.linkedin,icon:'linkedin',title:'LinkedIn',detail:'sai-pranathi-boyina',color:'#087cbd'},
-                {y:PHONE_CARD_Y.resume,icon:'document',title:'Resume',detail:'Download PDF',color:'#628a76'},
-                {y:PHONE_CARD_Y.behance,icon:'behance',title:'Behance',detail:'Explore my design work',color:'#1768e8'}
-            ];
-            rows.forEach(row=>{
-                ctx.save();ctx.beginPath();ctx.roundRect(54,row.y,612,PHONE_CARD_HEIGHT,30);ctx.clip();
-                ctx.filter='blur(14px)';drawPhoneWallpaper(ctx);ctx.filter='none';
-                const glass=ctx.createLinearGradient(54,row.y,666,row.y+PHONE_CARD_HEIGHT);
-                glass.addColorStop(0,'rgba(233,239,255,.25)');glass.addColorStop(1,'rgba(187,203,240,.13)');
-                ctx.fillStyle=glass;ctx.fillRect(54,row.y,612,PHONE_CARD_HEIGHT);ctx.restore();
-                ctx.strokeStyle='rgba(255,255,255,.27)';ctx.lineWidth=1.5;
-                ctx.beginPath();ctx.roundRect(54,row.y,612,PHONE_CARD_HEIGHT,30);ctx.stroke();
-                ctx.fillStyle=row.color;ctx.beginPath();ctx.roundRect(78,row.y+19,44,44,12);ctx.fill();
-                drawPortfolioIcon(ctx,row.icon,87,row.y+28,26,'#fff');
-                ctx.textAlign='left';ctx.fillStyle='#fff';ctx.font=`600 32px ${font}`;
-                drawPortfolioText(ctx,row.title,138,row.y+51);
-                ctx.fillStyle='#ecf0fb';ctx.font=`500 28px ${font}`;drawPortfolioText(ctx,row.detail,80,row.y+99);
-                ctx.textAlign='right';ctx.fillStyle='#d8dfed';ctx.font=`500 21px ${font}`;drawPortfolioText(ctx,'Tap to open',638,row.y+49);
-            });
+            preparePhoneGlass(drawPhoneWallpaper);
+            [
+                {y:PHONE_CARD_Y.email,icon:'mail',title:'Email',detail:'boyinasaipranathi@gmail.com'},
+                {y:PHONE_CARD_Y.linkedin,icon:'linkedin',title:'LinkedIn',detail:'sai-pranathi-boyina'},
+                {y:PHONE_CARD_Y.resume,icon:'document',title:'Resume',detail:'Download PDF'},
+                {y:PHONE_CARD_Y.behance,icon:'behance',title:'Behance',detail:'Explore my design work'}
+            ].forEach(card=>drawPhoneNotification(ctx,{...card,x:PHONE_CARD_X,w:720-2*PHONE_CARD_X,h:PHONE_CARD_HEIGHT,note:'Tap to open',font}));
             // Two useful lock-screen shortcuts in place of a home-screen dock.
             [{icon:'mail',cx:140},{icon:'home',cx:580}].forEach(app=>{
-                ctx.fillStyle='rgba(225,234,255,.16)';ctx.beginPath();ctx.arc(app.cx,1285,43,0,Math.PI*2);ctx.fill();
-                ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=1.5;ctx.stroke();
-                drawPortfolioIcon(ctx,app.icon,app.cx-20,1265,40,'#fff');
+                drawPhoneGlassButton(ctx,app.cx,1296,43);
+                drawPortfolioIcon(ctx,app.icon,app.cx-20,1276,40,'#fff');
             });
             ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.roundRect(270,1380,180,7,3.5);ctx.fill();
             ctx.restore();if(phoneTexture)phoneTexture.needsUpdate=true;
@@ -4999,7 +4985,7 @@
                     const hit = hits[0];
                     const px = hit.uv.x * 720;
                     const py = (1.0 - hit.uv.y) * 1440;
-                    const onCard = y => px >= 54 && px <= 666 && py >= y && py <= y + PHONE_CARD_HEIGHT;
+                    const onCard = y => px >= PHONE_CARD_X && px <= 720 - PHONE_CARD_X && py >= y && py <= y + PHONE_CARD_HEIGHT;
 
                     if (onCard(PHONE_CARD_Y.email)) {
                         window.location.href = 'mailto:boyinasaipranathi@gmail.com';
@@ -5017,7 +5003,7 @@
                         window.open(BEHANCE_PROFILE_URL, '_blank', 'noopener,noreferrer');
                         showToast('Opening Behance…');
                         return;
-                    } else if (py >= 1235 && py <= 1335) {
+                    } else if (py >= 1248 && py <= 1344) {
                         if (px >= 90 && px <= 190) {
                             window.location.href = 'mailto:boyinasaipranathi@gmail.com';
                             showToast('Contact: boyinasaipranathi@gmail.com');

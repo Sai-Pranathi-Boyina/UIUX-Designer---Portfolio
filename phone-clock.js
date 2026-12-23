@@ -96,15 +96,22 @@
     let layers = null;
 
     // Halving the wallpaper repeatedly and enlarging it again blurs it in every browser.
-    function frost(paintWallpaper) {
-        const image = layers.frost, ctx = image.getContext('2d');
+    // Leaves the result in the top-left w × h of a 360 × 720 canvas.
+    window.blurPhoneWallpaper = (image, paintWallpaper, halvings) => {
+        const ctx = image.getContext('2d');
         let w = 360, h = 720;
         ctx.setTransform(.5,0,0,.5,0,0);
         ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
         paintWallpaper(ctx);
         ctx.setTransform(1,0,0,1,0,0);
         ctx.globalCompositeOperation = 'copy';
-        for (let i=0;i<4;i++) { ctx.drawImage(image,0,0,w,h,0,0,w/2,h/2); w /= 2; h /= 2; }
+        for (let i=0;i<halvings;i++) { ctx.drawImage(image,0,0,w,h,0,0,w/2,h/2); w /= 2; h /= 2; }
+        ctx.globalCompositeOperation = 'source-over';
+        return {w,h};
+    };
+    function frost(paintWallpaper) {
+        const image = layers.frost, ctx = image.getContext('2d');
+        const {w,h} = blurPhoneWallpaper(image,paintWallpaper,4);
         // Glass deepens the colours behind it, then lays a pale veil over them.
         ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .6;
         ctx.drawImage(image,0,0);
