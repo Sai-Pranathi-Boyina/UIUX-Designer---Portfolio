@@ -172,7 +172,7 @@
         redraw();
         const photo = new Image();
         photo.onload = () => { portrait = photo; redraw(); };
-        photo.src = 'pranathi_portrait.png';
+        photo.src = 'pranathi_portrait.webp';
         if (document.fonts) document.fonts.ready.then(redraw);
         return { frontTexture, backTexture, links, website: data.website, description: `${data.name}, ${data.role}, ${data.dates}.`, details: data.points.map(point => point.join('. ')).join(' ') };
     };

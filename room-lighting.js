@@ -346,5 +346,5 @@ window.createRoomLighting = function ({scene, renderer, ambientLight, keyLight, 
         emitters.forEach(material=>{material.emissiveIntensity=THREE.MathUtils.lerp(.05,1.25,mix);});
     }
     update(0);
-    return {update,select,group};
+    return {update,select,group,settled:()=>mix===target};
 };

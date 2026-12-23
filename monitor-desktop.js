@@ -40,7 +40,7 @@ function drawMonitorScreen(rebuild = true) {
     if (rebuild) drawProjectWorkspace();
     const ctx = monitorCtx;
     const p = monitorApp.progress;
-    ctx.save(); ctx.setTransform(2,0,0,2,0,0);
+    ctx.save(); ctx.setTransform(monitorScale,0,0,monitorScale,0,0);
     ctx.fillStyle = '#326653'; ctx.fillRect(0,0,1920,1080);
     if (monitorWallpaper.complete && monitorWallpaper.naturalWidth) {
         const scale = Math.max(1920 / monitorWallpaper.naturalWidth,1080 / monitorWallpaper.naturalHeight);
