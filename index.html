@@ -1413,7 +1413,7 @@
         .room-touchpoint:focus-visible { outline: 2px solid #244735; outline-offset: 1px; }
         @media (prefers-reduced-motion: reduce) { .touchpoint-dot, .touchpoint-dot::after, .touchpoint-label { transition: none; } }
     </style>
-    <link rel="stylesheet" href="mobile.css?v=20261223-name">
+    <link rel="stylesheet" href="mobile.css?v=20261223-intro">
     <link rel="stylesheet" href="room-lighting.css?v=20261222-room">
 </head>
 <body data-room-mode="night">
@@ -1457,7 +1457,7 @@
 
     <!-- ---------------- HERO SECTION (Right Side - Hierarchy Refined) ---------------- -->
     <div class="hero-panel-wrapper" id="hero-panel">
-        <div class="hero-kicker">Hi, I'm <span class="hero-name">Sai Pranathi</span></div>
+        <div class="hero-kicker">HI, I'M SAI PRANATHI</div>
         <h1 class="hero-heading"><span class="typed-text"></span><span class="type-cursor">|</span></h1>
         <div class="hero-accent-line"></div>
         <p class="hero-lead">Passionate about understanding people, solving problems, and crafting meaningful product experiences.</p>
@@ -2215,18 +2215,26 @@
             return compactViewport.matches ? {...sectionsData[index], ...compactPoses[index]} : {...sectionsData[index]};
         }
         // The part of the screen between the top controls and the dock (see mobile.css).
+        let heroBottomCache = 0;
+        function heroBottom() {
+            const panel = document.getElementById('hero-panel');
+            return heroBottomCache ||= panel.offsetTop + panel.offsetHeight;
+        }
+        window.addEventListener('resize', () => { heroBottomCache = 0; }, { capture: true });
+        document.fonts?.ready.then(() => { heroBottomCache = 0; });
         function compactStage(index) {
             const W = window.innerWidth, H = window.innerHeight;
             const sideways = H < 520 && W > H;
             const dock = sideways ? 66 : 92;
-            let top = sideways ? 8 : 68;
+            const top = sideways ? 8 : 68;
             if (index === 0 && !sideways) {
-                // Lower the room until the noticeboard, about half a screen width above
-                // the subject's middle, clears the name (sizes mirror mobile.css).
-                const fit = (min, value, max) => Math.min(max, Math.max(min, value));
-                const nameBottom = 64 + fit(8, H * .026, 34) + fit(12, W * .035, 17) * 1.3
-                    + fit(30, W * .104, 62) * 1.05 + fit(13, W * .04, 22) * 1.3;
-                top = Math.max(top, 2 * (nameBottom + 14 + W * .5) - (H - dock));
+                // The intro sits on the wall. The noticeboard reaches half a stage width
+                // above the subject's middle and the chair about a third below it, so
+                // fit both between the intro and the dock.
+                const clear = heroBottom() + 14, fit = Math.min(1, (H - dock - clear) / (W * .86));
+                const w = W * fit, h = H - top - dock;
+                const middle = Math.max(top + h / 2, clear + w * .5);
+                return { x: (W - w) / 2, y: middle - h / 2, w, h };
             }
             // Home fills the screen; Experience and Education keep a control above the dock.
             const extra = index === 2 ? 60 : index === 4 ? (sideways ? 0 : 148) : 0;
