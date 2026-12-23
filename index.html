@@ -1413,7 +1413,7 @@
         .room-touchpoint:focus-visible { outline: 2px solid #244735; outline-offset: 1px; }
         @media (prefers-reduced-motion: reduce) { .touchpoint-dot, .touchpoint-dot::after, .touchpoint-label { transition: none; } }
     </style>
-    <link rel="stylesheet" href="mobile.css?v=20261223-smooth">
+    <link rel="stylesheet" href="mobile.css?v=20261223-intro">
     <link rel="stylesheet" href="room-lighting.css?v=20261222-room">
 </head>
 <body data-room-mode="night">
@@ -2215,10 +2215,27 @@
             return compactViewport.matches ? {...sectionsData[index], ...compactPoses[index]} : {...sectionsData[index]};
         }
         // The part of the screen between the top controls and the dock (see mobile.css).
+        let heroBottomCache = 0;
+        function heroBottom() {
+            const panel = document.getElementById('hero-panel');
+            return heroBottomCache ||= panel.offsetTop + panel.offsetHeight;
+        }
+        window.addEventListener('resize', () => { heroBottomCache = 0; }, { capture: true });
+        document.fonts?.ready.then(() => { heroBottomCache = 0; });
         function compactStage(index) {
             const W = window.innerWidth, H = window.innerHeight;
             const sideways = H < 520 && W > H;
-            const top = sideways ? 8 : 68, dock = sideways ? 66 : 92;
+            const dock = sideways ? 66 : 92;
+            const top = sideways ? 8 : 68;
+            if (index === 0 && !sideways) {
+                // The intro sits on the wall. The noticeboard reaches half a stage width
+                // above the subject's middle and the chair about a third below it, so
+                // fit both between the intro and the dock.
+                const clear = heroBottom() + 14, fit = Math.min(1, (H - dock - clear) / (W * .86));
+                const w = W * fit, h = H - top - dock;
+                const middle = Math.max(top + h / 2, clear + w * .5);
+                return { x: (W - w) / 2, y: middle - h / 2, w, h };
+            }
             // Home fills the screen; Experience and Education keep a control above the dock.
             const extra = index === 2 ? 60 : index === 4 ? (sideways ? 0 : 148) : 0;
             const w = sideways && (index === 4 || index === 5) ? W * .5 : W;
@@ -3723,7 +3740,7 @@
             setTimeout(() => {
                 const interval = setInterval(() => {
                     if (charIdx < fullHeadingText.length) {
-                        if (typedSpan) typedSpan.textContent += fullHeadingText.charAt(charIdx);
+                        if (typedSpan) typedSpan.textContent = fullHeadingText.slice(0, charIdx + 1);
                         charIdx++;
                     } else {
                         clearInterval(interval);

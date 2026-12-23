@@ -41,14 +41,18 @@
         box-shadow: 0 10px 30px #0000003d;
     }
 
-    /* Name plate: the hero copy shrinks to a signature so the room can speak */
+    /* Intro: the desktop copy, centered on the open wall above the character */
     .hero-panel-wrapper, .hero-panel-wrapper.active {
-        position: fixed; top: calc(var(--m-top) + 3px); left: 18px; right: 124px; width: auto; max-width: none;
-        transform: none; pointer-events: none;
+        position: fixed; top: calc(var(--m-top) + 46px + clamp(4px, 1.6vh, 24px)); left: 16px; right: 16px; width: auto; max-width: none;
+        transform: none; pointer-events: none; text-align: center;
     }
-    .hero-kicker { margin: 0 0 4px; font-size: 11px; letter-spacing: .12em; }
-    .hero-heading { margin: 0; min-height: 0; font-size: clamp(16px, 4.7vw, 21px); line-height: 1.25; letter-spacing: -.01em; }
-    .hero-accent-line, .hero-lead, .hero-buttons { display: none; }
+    .hero-kicker { margin: 0 0 6px; font-size: clamp(11px, 3vw, 15px); letter-spacing: .16em; }
+    .hero-heading { max-width: 10em; margin: 0 auto 10px; min-height: 2.16em; font-size: clamp(26px, 8.2vw, 50px); line-height: 1.08; }
+    .hero-accent-line { height: 3px; margin: 0 auto 10px; }
+    .hero-lead { margin: 0 auto 14px; max-width: 460px; font-size: clamp(12.5px, 3.5vw, 17px); line-height: 1.5; }
+    .hero-buttons { justify-content: center; gap: 10px; }
+    .btn-primary-hero, .btn-secondary-hero { box-sizing: border-box; min-height: 44px; padding: 0 clamp(14px, 4.6vw, 26px); font-size: clamp(12.5px, 3.5vw, 15px); white-space: nowrap; }
+    .hero-panel-wrapper.active .hero-buttons > * { pointer-events: auto; }
 
     /* Top controls */
     body #room-theme-toggle { top: var(--m-top); right: var(--m-edge); width: 92px; height: 46px; }
@@ -153,6 +157,11 @@
 }
 @media (max-width: 900px) and (max-height: 519px) and (orientation: landscape) {
     :root { --m-edge: max(12px, env(safe-area-inset-left, 0px)); --m-dock: 48px; --m-top: 10px; --m-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+    /* Sideways there is no open wall: keep the short intro in the corner. */
+    .hero-panel-wrapper, .hero-panel-wrapper.active { top: calc(var(--m-top) + 3px); left: 18px; right: 124px; text-align: left; }
+    .hero-kicker { margin: 0 0 4px; font-size: 11px; letter-spacing: .12em; }
+    .hero-heading { max-width: none; margin: 0; min-height: 0; font-size: 21px; line-height: 1.25; }
+    .hero-accent-line, .hero-lead, .hero-buttons { display: none; }
     #mobile-dock button { flex: 1; flex-direction: row; gap: 7px; }
     #mobile-dock svg { width: 18px; height: 18px; }
     #mobile-panel:not([hidden]) { top: 10px; left: 24%; right: calc(var(--m-edge) + 100px); }
