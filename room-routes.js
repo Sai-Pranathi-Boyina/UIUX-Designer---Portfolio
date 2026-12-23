@@ -32,8 +32,6 @@
             document.title = title;
             status.textContent = project ? `${project.title}. ${project.desc}` : name;
         }
-        // Project controls under the monitor.
-        document.getElementById('project-all').hidden = !project;
         if (applying || !record) return;
         const hash = currentSection ? `#${paths[currentSection]}${project ? '/' + project.id : ''}` : '';
         if ((location.hash === '#home' ? '' : location.hash) !== hash) history.pushState(null, '', location.pathname + (hash || location.search.replace(/[?&]sec=\d+/, '')));

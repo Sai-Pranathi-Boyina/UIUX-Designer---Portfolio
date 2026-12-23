@@ -41,6 +41,7 @@ Arrive to a dark room and the lamps come on one by one. Pranathi looks up, says 
 | `index.html` | The 3D room |
 | `room-routes.js` | Section and project links, titles, back button |
 | `room-loader.js` | Model download with progress |
+| `project-screens.js` | Project content, and the pages drawn on the monitor |
 | `room-life.js` | Greeting, gaze, steam and dust |
 | `room-ui.css` | Loading state, entrance and bottom bars |
 | `mobile.js`, `mobile.css` | Phone and tablet layout |

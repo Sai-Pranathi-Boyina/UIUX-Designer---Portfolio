@@ -14,6 +14,27 @@
 #loader a { display: none; padding: 12px; color: inherit; text-underline-offset: 4px; }
 #loader.failed a { display: block; }
 
+/* The copy arrives as one: the title types while the pitch and buttons fade in. */
+.hero-panel-wrapper.shown :is(.hero-kicker, .hero-lead, .hero-buttons) { opacity: 1; transform: none; }
+.hero-panel-wrapper.shown .hero-accent-line { width: 64px; }
+.hero-panel-wrapper:not(.typing) .type-cursor { opacity: 0; animation: none; }
+/* Keep room for both lines while typing, so nothing below moves. */
+.hero-panel-wrapper .hero-heading { min-height: 2.24em; }
+/* Unseen controls must not take keyboard focus. */
+.hero-panel-wrapper:not(.active), .undock-btn:not(.visible) { visibility: hidden; }
+
+/* The wardrobe sits beside the copy, so its label opens the other way. */
+[data-section="4"] .touchpoint-label { left: auto; right: 38px; }
+
+/* Doors into the room: named for a moment after the greeting. */
+#room-touchpoints.named .touchpoint-label { opacity: 1; visibility: visible; transform: translateY(-50%); }
+#room-touchpoints.named [data-section="3"] .touchpoint-label { background: #244735; color: #fff; }
+.room-touchpoint:focus-visible, .experience-controls :focus-visible, .skills-controls :focus-visible { outline: 3px solid #ffd577; outline-offset: 2px; box-shadow: 0 0 0 7px #244735; }
+
+#monitor-controls > div { display: flex; align-items: center; gap: 4px; }
+#monitor-controls > div[hidden] { display: none; }
+#project-page { min-width: 190px; text-align: center; font-size: 14px; font-weight: 600; color: var(--text-charcoal); font-variant-numeric: tabular-nums; }
+
 /* What she says */
 #room-bubble {
     position: fixed; z-index: 45; max-width: 250px; width: max-content; padding: 12px 18px; border-radius: 20px;

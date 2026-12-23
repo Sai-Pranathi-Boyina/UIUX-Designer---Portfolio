@@ -39,7 +39,16 @@
     const job = () => portfolioExperience[experienceOrder[activeExperienceIndex]];
     const badge = () => experienceBadges[experienceOrder[activeExperienceIndex]];
     const accent = () => job().colors[0] === '#df681c' ? job().colors[1] : job().colors[0];
-    const cover = p => `src="${esc(monitorImages[p.id === 'cms-websites' ? 'vibrantvista' : p.id].getAttribute('src'))}" alt="${esc(p.title)} preview"`;
+    const image = (name, alt, style='') => `<img src="${esc(monitorImages[name].getAttribute('src'))}" alt="${esc(alt)}"${style && ` style="${style}"`}>`;
+    const cover = p => p.id === 'ultramind' ? `<img src="ultramind_cover.webp" alt="UltraMind cover with its website">` : image(p.image, `${p.title} preview`, `background:${p.id === 'svelty-crm' ? '#101012' : p.id === 'svelty-website' ? '#050302' : p.theme.bg}`);
+    // The same pages as the monitor, stacked for reading.
+    const projectPage = {
+        overview: () => '',
+        notes: page => `<h3>${esc(page.name)}</h3><dl class="panel-notes">${page.notes.map(([head,text])=>`<div><dt>${esc(head)}</dt><dd>${esc(text)}</dd></div>`).join('')}</dl>`,
+        merge: page => `<h3>${esc(page.name)}</h3><p>${esc(page.lead)}</p><div class="panel-merge">${tags(page.from)}<strong>${esc(page.into)}</strong>${tags(page.to)}</div>`,
+        feeds: page => `<h3>${esc(page.name)}</h3>${page.feeds.map(feed=>`<div class="panel-feed" style="background:${feed.bg}"><strong>${esc(feed.title)}</strong><p>${esc(feed.text)}</p><div>${feed.cards.map(card=>image(card[0],card[5])).join('')}</div></div>`).join('')}`,
+        screen: (page, p) => (page.image === p.image ? '' : image(page.image, `${page.name} home page`)) + (page.link ? link(page.link, `${page.cta} ↗`) : '')
+    };
     const views = {
         1() {
             const all = activeSkillTab === 'all';
@@ -58,8 +67,8 @@
         },
         3() {
             const p = projectsData.find(p=>p.id===activeProjectSlug);
-            if (p) return { title: p.title, back: true, html: `<img class="panel-cover" ${cover(p)}><p class="dim">${esc(p.subtitle)}</p><p>${esc(p.desc)}</p>${tags(p.highlights)}<p class="dim">Made with ${esc(p.tools.join(', '))}</p><h3>How I worked</h3>${tags(p.process)}${link(p.link,p.id==='cms-websites'?'Visit VibrantVista ↗':p.ctaText,'primary')}${p.id==='cms-websites'?link('https://dityajewellery.great-site.net','Visit Ditya Jewellery ↗'):''}` };
-            return { title: 'Projects', html: `<div class="panel-tiles">${projectsData.map(p=>`<button type="button" data-project="${esc(p.id)}"><img ${cover(p)}><strong>${esc(p.title)}</strong><small>${esc(p.subtitle)}</small></button>`).join('')}</div>${link(document.getElementById('monitor-behance-link').href,'All work on Behance ↗')}` };
+            if (p) return { title: p.title, back: true, html: `<div class="panel-project" style="--c:${p.theme.bg}">${cover(p)}<p class="lead">${esc(p.desc)}</p><dl class="panel-facts">${p.facts.map(([name,value])=>`<div><dt>${esc(name)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>${link(p.link,`${p.cta} ↗`,'primary')}${p.pages.map(page=>projectPage[page.type](page,p)).join('')}</div>` };
+            return { title: 'Projects', html: `<div class="panel-tiles">${projectsData.map(p=>`<button type="button" data-project="${esc(p.id)}">${cover(p)}<strong>${esc(p.title)}</strong><small>${esc(p.subtitle)}</small></button>`).join('')}</div>${link(BEHANCE_PROFILE_URL,'All work on Behance ↗')}` };
         },
         5() {
             return { title: 'Contact', side: true, html: `<a class="panel-action primary" href="mailto:boyinasaipranathi@gmail.com">Email me</a>${link('https://www.linkedin.com/in/sai-pranathi-boyina-193ba723b/','LinkedIn ↗')}${link('Boyina_Sai_Pranathi_CV.pdf','Resume (PDF) ↗')}${link(BEHANCE_PROFILE_URL,'Behance ↗')}` };

@@ -20,3 +20,4 @@
 - `fonts/`: Montserrat and JetBrains Mono, SIL Open Font License, from [Fontsource](https://fontsource.org/).
 - `room-wide.webp`, `room-tall.webp`, `social-card.jpg`: stills rendered from this portfolio's own 3D room.
 - `mood-*.webp`: crops and a smaller copy of `mental_health_behance_cover.png`.
+- `ultramind_cover.webp`: UltraMind cover drawn by `project-screens.js` around `ultramind_website_preview.webp`, used on phones.

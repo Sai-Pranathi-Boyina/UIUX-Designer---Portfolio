@@ -117,6 +117,17 @@ window.createRoomLife = function ({ THREE, scene, findNode, camera, atHome, redu
         bubble.textContent = lines[next++ % lines.length];
         greetUntil = clock + seconds;
     }
+    // Arrival: hello first, then point out the work and name every door.
+    function welcome() {
+        greet();
+        setTimeout(() => {
+            if (!atHome()) return;
+            greet(5);
+            const doors = document.getElementById('room-touchpoints');
+            doors.classList.add('named');
+            setTimeout(() => doors.classList.remove('named'), 7000);
+        }, 5200);
+    }
     const mark = new THREE.Vector3();
     function updateBubble(view) {
         const shown = clock < greetUntil && atHome();
@@ -131,7 +142,7 @@ window.createRoomLife = function ({ THREE, scene, findNode, camera, atHome, redu
     }
     const girl = findNode('Character | Seated Girl');
     return {
-        greet,
+        greet, welcome,
         owns(object) { for (let node = object; node; node = node.parent) if (node === girl) return true; return false; },
         update(delta) { clock += delta; updateHead(delta); updateAir(); },
         updateOverlay: updateBubble
