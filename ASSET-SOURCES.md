@@ -15,9 +15,3 @@
 
 - `room-accents.js`: procedural pear night-light geometry based on the user-provided [Amazon product image](https://m.media-amazon.com/images/I/619QhIS0AVL.jpg) and [TinyMinyMo illuminated pear image](https://www.tinyminymo.com/cdn/shop/files/Kawaii-Pear-Mini-Night-Light-9.jpg). Product photos are references only, not bundled assets.
 - Notice-board concealed warm backlighting in `room-accents.js`: visual treatment inspired by the user-provided [Hamza’s Desk experience view](https://www.raomuhammadhamza.tech/#experience); original implementation with an amber wall halo.
-
-- `vendor/`: [Three.js r128](https://github.com/mrdoob/three.js) with its OrbitControls and GLTFLoader, and [TWEEN.js 18.6.4](https://github.com/tweenjs/tween.js), unmodified, both MIT licensed.
-- `fonts/`: Montserrat and JetBrains Mono, SIL Open Font License, from [Fontsource](https://fontsource.org/).
-- `room-wide.webp`, `room-tall.webp`, `social-card.jpg`: stills rendered from this portfolio's own 3D room.
-- `mood-*.webp`: crops and a smaller copy of `mental_health_behance_cover.png`.
-- `ultramind_cover.webp`: UltraMind cover drawn by `project-screens.js` around `ultramind_website_preview.webp`, used on phones.

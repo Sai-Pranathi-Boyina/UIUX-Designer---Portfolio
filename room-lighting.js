@@ -290,10 +290,7 @@ window.createRoomLighting = function ({scene, renderer, ambientLight, keyLight, 
     const dayFill=new THREE.Color(0xf4efe7), nightFill=new THREE.Color(0x91aee8);
     let target=1, mix=1;
     const query=new URLSearchParams(location.search).get('room');
-    let saved=null;
-    try {saved=localStorage.getItem('room-mode');} catch {} // Storage can be blocked.
-    const initial=query||saved;
-    if(initial==='day'||initial==='night') target=initial==='night'?1:0;
+    if(query==='day'||query==='night') target=query==='night'?1:0;
     mix=target;
     const control=document.createElement('div');
     control.id='room-theme-toggle';
@@ -301,8 +298,7 @@ window.createRoomLighting = function ({scene, renderer, ambientLight, keyLight, 
     control.setAttribute('aria-label','Room lighting');
     control.innerHTML=`<button type="button" data-mode="day" aria-label="Day mode" title="Day mode"><svg class="theme-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button><button type="button" data-mode="night" aria-label="Night mode" title="Night mode"><svg class="theme-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/></svg></button>`;
     document.body.append(control);
-    function select(mode,remember=false) {
-        if(remember) try {localStorage.setItem('room-mode',mode);} catch {}
+    function select(mode) {
         target=mode==='night'?1:0;
         // Preserve the original Day rendering; the revised output profile is Night-only.
         renderer.outputEncoding=target?THREE.sRGBEncoding:THREE.LinearEncoding;
@@ -320,43 +316,35 @@ window.createRoomLighting = function ({scene, renderer, ambientLight, keyLight, 
         document.body.dataset.roomMode=mode;
     }
     control.querySelectorAll('button').forEach(button=>{
-        button.addEventListener('click',()=>select(button.dataset.mode,true));
+        button.addEventListener('click',()=>select(button.dataset.mode));
     });
     select(target?'night':'day');
     let appliedMix=NaN,appliedDoorAngle=NaN;
-    // Arrival: from 0 to 1 the lamps come on one after another.
-    let power=1,appliedPower=NaN;
-    const lampPower=(i,count)=>{const start=.12+.6*i/Math.max(1,count);return THREE.MathUtils.smoothstep(power,start,start+.16);};
-    let poweredAt=-Infinity;
-    function powerOn() {if(!reduced.matches) {power=0;poweredAt=performance.now();}}
     function update(delta) {
         mix=reduced.matches?target:THREE.MathUtils.lerp(mix,target,1-Math.exp(-3*Math.min(delta,.1)));
         if(Math.abs(mix-target)<.001)mix=target;
-        power=Math.min(1,(performance.now()-poweredAt)/3400);
         const doorAngle=Math.max(Math.abs(leftDoor?.rotation.y||0),Math.abs(rightDoor?.rotation.y||0));
-        if(mix===appliedMix && doorAngle===appliedDoorAngle && power===appliedPower) return;
-        appliedPower=power;
-        const allOn=.15+.85*power;
+        if(mix===appliedMix && doorAngle===appliedDoorAngle) return;
         appliedMix=mix;appliedDoorAngle=doorAngle;
         scene.background.copy(dayBackground).lerp(nightBackground,mix);
         ambientLight.color.copy(dayAmbient).lerp(nightAmbient,mix);
-        ambientLight.intensity=THREE.MathUtils.lerp(1.35,.24,mix)*allOn;
+        ambientLight.intensity=THREE.MathUtils.lerp(1.35,.24,mix);
         keyLight.color.copy(dayKey).lerp(nightKey,mix);
-        keyLight.intensity=THREE.MathUtils.lerp(1.85,.04,mix)*allOn;
+        keyLight.intensity=THREE.MathUtils.lerp(1.85,.04,mix);
         fillLight.color.copy(dayFill).lerp(nightFill,mix);
-        fillLight.intensity=THREE.MathUtils.lerp(.85,.16,mix)*allOn;
+        fillLight.intensity=THREE.MathUtils.lerp(.85,.16,mix);
         renderer.toneMappingExposure=THREE.MathUtils.lerp(1.08,.90,mix);
-        washes.forEach((material,i)=>{material.opacity=.40*mix*lampPower(i,washes.length);});
-        shelfBeamStrength.value=.075*mix*lampPower(1,3);
+        washes.forEach(material=>{material.opacity=.40*mix;});
+        shelfBeamStrength.value=.075*mix;
         palette.forEach(({material,day,night})=>material.color.copy(day).lerp(night,mix));
         woodMix.value=mix;
-        sources.forEach(({light,intensity},i)=>{light.intensity=intensity*mix*lampPower(i,sources.length);});
+        sources.forEach(({light,intensity})=>{light.intensity=intensity*mix;});
         // Fade with the actual door pose, including when reversing an opening animation.
         // Closed doors must not leak unshadowed point light onto the outside of the room.
         const cabinetOpen=THREE.MathUtils.smoothstep(doorAngle,.08,.9);
         cabinetSources.forEach(({light,intensity})=>{light.intensity=intensity*mix*cabinetOpen;});
-        emitters.forEach((material,i)=>{material.emissiveIntensity=THREE.MathUtils.lerp(.05,1.25,mix)*lampPower(i,emitters.length);});
+        emitters.forEach(material=>{material.emissiveIntensity=THREE.MathUtils.lerp(.05,1.25,mix);});
     }
     update(0);
-    return {update,select,powerOn,group,settled:()=>mix===target && power===1};
+    return {update,select,group,settled:()=>mix===target};
 };

@@ -3,33 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sai Pranathi Boyina · Product Designer</title>
-    <meta name="description" content="Product Designer in Hyderabad with 3+ years in Figma and a B.Tech in Computer Science. Walk through a 3D studio, or read the work on one page.">
-    <link rel="canonical" href="https://sai-pranathi-boyina.github.io/UIUX-Designer---Portfolio/">
-    <link rel="icon" href="favicon.svg" type="image/svg+xml">
-    <meta name="theme-color" content="#5d5b56">
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="Sai Pranathi Boyina · Product Designer">
-    <meta property="og:description" content="Step into the studio: projects on the monitor, skills on the laptop, experience on the noticeboard.">
-    <meta property="og:url" content="https://sai-pranathi-boyina.github.io/UIUX-Designer---Portfolio/">
-    <meta property="og:image" content="https://sai-pranathi-boyina.github.io/UIUX-Designer---Portfolio/social-card.jpg">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="A 3D home studio where a designer works at a desk beside a monitor, noticeboard and wardrobe">
-    <meta name="twitter:card" content="summary_large_image">
-    <script type="application/ld+json">
-    {"@context":"https://schema.org","@type":"Person","name":"Sai Pranathi Boyina","jobTitle":"Product Designer","url":"https://sai-pranathi-boyina.github.io/UIUX-Designer---Portfolio/","address":{"@type":"PostalAddress","addressLocality":"Hyderabad","addressCountry":"IN"},"worksFor":{"@type":"Organization","name":"Svelty Marketing Agency","url":"https://svelty.in"},"sameAs":["https://www.linkedin.com/in/sai-pranathi-boyina-193ba723b/","https://www.behance.net/saipraboyina2"]}
-    </script>
-    <script>
-        // Without WebGL the room cannot draw, so go straight to the page that needs none.
-        (() => {
-            const probe = document.createElement('canvas');
-            if (!probe.getContext('webgl2') && !probe.getContext('webgl')) location.replace('overview.html?from=room');
-        })();
-    </script>
-    <link rel="preload" href="fonts/montserrat-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="home_office.glb" as="fetch" type="model/gltf-binary" crossorigin>
-    <link rel="stylesheet" href="fonts.css">
+    <title>Sai Pranathi Boyina · UI/UX & Product Designer</title>
+    <!-- Prevent stale browser caching -->
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    
+    <!-- Google Fonts: Montserrat -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Three.js and Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tween.js/18.6.4/tween.umd.js"></script>
 
     <style>
         :root {
@@ -307,6 +296,44 @@
             color: var(--bg-ivory);
             transform: translateY(-2px);
         }
+
+        /* ---------------- SECTION 2: EXPERIENCE BOARD (RAOMUHAMMADHAMZA STYLE PINBOARD) ---------------- */
+        .surface.board {
+            position: fixed;
+            top: 50%;
+            right: 48px;
+            transform: translateY(-50%) translateX(24px);
+            width: 100%;
+            max-width: 600px;
+            max-height: 84vh;
+            overflow-y: auto;
+            background-color: #b5b7bd;
+            background-image: radial-gradient(rgba(0, 0, 0, 0.12) 0.6px, transparent 0.8px), radial-gradient(rgba(255, 255, 255, 0.18) 0.6px, transparent 0.8px);
+            background-position: 0 0, 2px 3px;
+            background-size: 4px 4px, 5px 5px;
+            border: 8px solid #5a3c26;
+            border-radius: 16px;
+            box-shadow: 0 24px 50px rgba(0, 0, 0, 0.4), inset 0 0 20px rgba(0, 0, 0, 0.25);
+            padding: 20px 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            z-index: 15;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+            box-sizing: border-box;
+            scrollbar-width: thin;
+            scrollbar-color: #5a3c26 transparent;
+        }
+        .surface.board.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(-50%) translateX(0);
+        }
+
+        /* ---------------- SECTION 3: PROJECTS MONITOR DESK (RAO MUHAMMAD HAMZA DESKTOP OS) ---------------- */
+        #projects-monitor-surface, .projects-monitor-surface { display: none !important; }
         .live-monitor-preview {
             position: fixed;
             z-index: 40;
@@ -324,6 +351,700 @@
             height: 100%;
             border: none;
             display: block;
+        }
+        .surface.desk {
+            --d-surf: #161622;
+            --d-surf2: #1e1e2d;
+            --d-line: rgba(255, 255, 255, 0.08);
+            --d-ink: #f0eaf6;
+            --d-dim: #928b9e;
+            --d-amber: #f0a35e;
+            --d-teal: #8fd3c1;
+            --d-pink: #ff9ebb;
+            --d-gap: 0.5em;
+            --d-mono: "Space Mono", "JetBrains Mono", ui-monospace, monospace;
+            position: fixed;
+            z-index: 50;
+            left: 50%;
+            top: 50%;
+            width: min(73vw, 1100px);
+            height: min(67vh, 700px);
+            transform: translate(-50%, -50%);
+            overflow: hidden;
+            box-sizing: border-box;
+            gap: var(--d-gap);
+            padding: var(--d-gap);
+            background: radial-gradient(70% 80% at 85% 10%, rgba(255, 158, 187, 0.15), transparent 60%),
+                        radial-gradient(60% 70% at 0 100%, rgba(240, 163, 94, 0.12), transparent 65%),
+                        #101018 linear-gradient(160deg, #161522, #0b0b12);
+            border: 2px solid #28283a;
+            border-radius: 10px;
+            box-shadow: 0 24px 80px rgba(0, 0, 0, 0.85);
+            display: grid;
+            grid-template-rows: auto minmax(0, 1fr);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.35s ease;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        .surface.desk.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Desktop Top Bar */
+        .surface.desk .dbar {
+            border: 1px solid var(--d-line);
+            min-height: 2.85em;
+            font: 12.5px/1 var(--d-mono);
+            color: var(--d-dim);
+            background: rgba(14, 14, 21, 0.85);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 0.85em;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 0.8em;
+            user-select: none;
+        }
+        .surface.desk .ws {
+            gap: 0.35em;
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            overflow-x: auto;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            flex: 1;
+        }
+        .surface.desk .ws::-webkit-scrollbar {
+            display: none;
+        }
+        .surface.desk .ws button {
+            all: unset;
+            cursor: pointer;
+            white-space: nowrap;
+            height: 2.1em;
+            color: var(--d-dim);
+            border-radius: 0.55em;
+            align-items: center;
+            gap: 0.45em;
+            padding: 0 0.75em;
+            display: inline-flex;
+            font-size: 12px;
+            transition: all 0.2s ease;
+        }
+        .surface.desk .ws button b {
+            font-weight: 500;
+        }
+        .surface.desk .ws button:hover {
+            background: var(--d-surf2);
+            color: var(--d-ink);
+        }
+        .surface.desk .ws button[aria-pressed="true"] {
+            background: linear-gradient(90deg, #ff9ebb, var(--d-amber));
+            color: #17121c;
+            font-weight: 700;
+            box-shadow: 0 2px 10px rgba(255, 158, 187, 0.35);
+        }
+        .surface.desk .ws button[aria-pressed="true"] b {
+            font-weight: 700;
+        }
+
+        
+        .surface.desk .dbar .tray {
+            justify-self: end;
+            align-items: center;
+            gap: 1.1em;
+            padding-right: 0.4em;
+            display: flex;
+            font-size: 11.5px;
+        }
+        .surface.desk .dbar .tray svg {
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.6px;
+            width: 1.2em;
+            height: 1.2em;
+        }
+        .surface.desk .dbar .seen {
+            color: var(--d-ink);
+            align-items: center;
+            gap: 0.45em;
+            display: flex;
+        }
+        .surface.desk .dbar .seen svg {
+            fill: #7ee2a8;
+            stroke: none;
+            width: 0.85em;
+            height: 0.85em;
+        }
+
+        /* Main Viewport Container */
+        .surface.desk .dview {
+            min-height: 0;
+            position: relative;
+            overflow: hidden;
+            border-radius: 0.5em;
+        }
+
+        /* 0 ALL: Grid of 6 Tiles (2 rows x 3 columns) */
+        .surface.desk .tiles {
+            gap: var(--d-gap);
+            grid-template-columns: 1.2fr 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            grid-template-areas:
+                "p1 p2 p3"
+                "fetch p4 p5";
+            display: grid;
+            position: absolute;
+            inset: 0;
+        }
+        .surface.desk.open .tiles {
+            display: none !important;
+        }
+
+        /* Tile Card */
+        .surface.desk .tile {
+            background: var(--d-surf);
+            border: 2px solid #28283a;
+            border-radius: 0.55em;
+            flex-direction: column;
+            min-width: 0;
+            min-height: 0;
+            display: flex;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0.8em 1.8em -0.8em rgba(0,0,0,0.7);
+            font: inherit;
+            color: inherit;
+            text-align: left;
+            cursor: pointer;
+            padding: 0;
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .surface.desk .tile:hover,
+        .surface.desk .tile:focus-visible {
+            background: linear-gradient(var(--d-surf), var(--d-surf)) padding-box,
+                        linear-gradient(135deg, #ff9ebb, var(--d-amber), var(--d-teal)) border-box var(--d-surf);
+            border-color: transparent;
+            outline: none;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.85);
+        }
+        .surface.desk .tile.term {
+            cursor: default;
+            transform: none !important;
+        }
+
+        /* Window Title Bar */
+        .surface.desk .t {
+            background: var(--d-surf2);
+            height: 2.2em;
+            font: 11px/1 var(--d-mono);
+            color: var(--d-dim);
+            white-space: nowrap;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.4);
+            flex: none;
+            align-items: center;
+            gap: 0.7em;
+            padding: 0 0.8em 0 1em;
+            display: flex;
+            user-select: none;
+        }
+        .surface.desk .t b {
+            color: var(--d-ink);
+            font-weight: 600;
+        }
+        .surface.desk .ctl {
+            gap: 0.45em;
+            margin-left: auto;
+            display: flex;
+        }
+        .surface.desk .ctl i {
+            background: #3b3b50;
+            border-radius: 50%;
+            width: 0.75em;
+            height: 0.75em;
+            transition: background 0.2s ease;
+        }
+        .surface.desk .tile:hover .ctl i:last-child {
+            background: #ff9ebb;
+        }
+
+        /* Mockup Visual in Tile */
+        .surface.desk .tile .tile-preview {
+            flex: 1;
+            min-height: 0;
+            background: #090910;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+        }
+
+        /* Tile Footer */
+        .surface.desk .tile .meta {
+            border-top: 1px solid var(--d-line);
+            background: rgba(14, 14, 22, 0.95);
+            flex: none;
+            align-items: baseline;
+            gap: 0.55em;
+            min-width: 0;
+            padding: 0.55em 0.8em;
+            display: flex;
+        }
+        .surface.desk .tile .nm {
+            letter-spacing: -0.01em;
+            white-space: nowrap;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--d-ink);
+        }
+        .surface.desk .tile .pitch {
+            color: var(--d-dim);
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            font-size: 11px;
+            overflow: hidden;
+        }
+
+        /* Terminal Fetch Tile */
+        .surface.desk .sh {
+            min-height: 0;
+            font: 11.5px/1.6 var(--d-mono);
+            color: #cfc8da;
+            background: #0b0b12;
+            flex: 1;
+            padding: 0.85em 1.1em;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .surface.desk .sh .ps {
+            color: var(--d-teal);
+        }
+        .surface.desk .sh .ps em {
+            color: #ff9ebb;
+            font-style: normal;
+        }
+        .surface.desk .sh .fetch {
+            grid-template-columns: auto 1fr;
+            gap: 1.2em;
+            margin: 0.4em 0;
+            display: grid;
+            align-items: center;
+        }
+        .surface.desk .sh .tvface {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #ff9ebb, #f0a35e);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: 0 4px 12px rgba(255, 158, 187, 0.3);
+        }
+        .surface.desk .sh .tvface::before,
+        .surface.desk .sh .tvface::after {
+            content: '';
+            width: 6px;
+            height: 14px;
+            background: #17121c;
+            border-radius: 2px;
+            margin: 0 4px;
+        }
+        .surface.desk .sh .k {
+            color: #ff9ebb;
+            display: inline-block;
+            min-width: 65px;
+            font-weight: 600;
+        }
+        .surface.desk .sh .swatch {
+            gap: 0.35em;
+            margin-top: 0.45em;
+            display: flex;
+        }
+        .surface.desk .sh .swatch i {
+            width: 1.4em;
+            height: 0.75em;
+            border-radius: 2px;
+        }
+        .surface.desk .sh .caret {
+            display: inline-block;
+            width: 7px;
+            height: 13px;
+            background: var(--d-teal);
+            vertical-align: middle;
+            animation: blinkCaret 1s steps(2, start) infinite;
+        }
+
+        /* ---------------- SINGLE PROJECT CASE STUDY VIEW (.case) ---------------- */
+        .surface.desk .case {
+            gap: var(--d-gap);
+            grid-template-columns: 1.25fr 1fr;
+            display: grid;
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            min-height: 0;
+        }
+        .surface.desk .case[hidden] {
+            display: none !important;
+        }
+        .surface.desk .case:not([hidden]) {
+            animation: dOpen 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        /* App Window and Terminal Window */
+        .surface.desk .win {
+            background: var(--d-surf);
+            border: 2px solid #28283a;
+            border-radius: 0.55em;
+            flex-direction: column;
+            min-width: 0;
+            min-height: 0;
+            display: flex;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0.8em 1.8em -0.8em rgba(0,0,0,0.8);
+        }
+        .surface.desk .win.app {
+            background: linear-gradient(var(--d-surf), var(--d-surf)) padding-box,
+                        linear-gradient(135deg, #ff9ebb, var(--d-amber), var(--d-teal)) border-box var(--d-surf);
+            border-color: transparent;
+        }
+        .surface.desk .btns {
+            gap: 0.25em;
+            margin-left: auto;
+            display: flex;
+        }
+        .surface.desk .btns button {
+            all: unset;
+            cursor: pointer;
+            width: 1.8em;
+            height: 1.4em;
+            font: 13px/1 var(--d-mono);
+            color: var(--d-dim);
+            border-radius: 0.35em;
+            place-items: center;
+            display: grid;
+            transition: all 0.15s ease;
+        }
+        .surface.desk .btns button:hover,
+        .surface.desk .btns button:focus-visible {
+            color: var(--d-ink);
+            background: #33334a;
+        }
+        .surface.desk .btns .x:hover,
+        .surface.desk .btns .x:focus-visible {
+            color: #17121c;
+            background: #ff9ebb;
+        }
+
+        /* App Window Body */
+        .surface.desk .appbody {
+            background: #0a0a10;
+            flex-direction: column;
+            flex: 1;
+            gap: 0.7em;
+            min-height: 0;
+            padding: 1.1em 1.2em 1em;
+            display: flex;
+            overflow-y: auto;
+        }
+        .surface.desk .appbody h3 {
+            letter-spacing: -0.02em;
+            font-size: 22px;
+            font-weight: 700;
+            line-height: 1.1;
+            color: var(--d-ink);
+            margin: 0;
+        }
+        .surface.desk .appbody .tagline {
+            color: var(--d-pink);
+            font-size: 13px;
+            font-weight: 600;
+            margin: 0;
+        }
+        .surface.desk .appbody .app-visual {
+            flex: 1;
+            min-height: 220px;
+            max-height: 380px;
+            border-radius: 8px;
+            background: #11111b;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            padding: 15px;
+        }
+        .surface.desk .appbody figcaption {
+            font: 11.5px/1.5 var(--d-mono);
+            color: var(--d-dim);
+            background: rgba(255, 255, 255, 0.02);
+            padding: 0.6em 0.8em;
+            border-radius: 6px;
+            border-left: 2px solid var(--d-amber);
+        }
+        .surface.desk .appbody .case-action-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 0.4em;
+        }
+        .surface.desk .appbody .btn-case-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(90deg, #ff9ebb, var(--d-amber));
+            color: #17121c;
+            font-weight: 700;
+            font-size: 12.5px;
+            padding: 8px 18px;
+            border-radius: 6px;
+            text-decoration: none;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .surface.desk .appbody .btn-case-cta:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 14px rgba(255, 158, 187, 0.4);
+        }
+
+        /* Terminal README Body */
+        .surface.desk .readme {
+            color: #d4cddf;
+            scrollbar-width: thin;
+            scrollbar-color: #3a3a4e transparent;
+            background: #0b0b12;
+            flex: 1;
+            min-height: 0;
+            padding: 0.9em 1.1em 1.5em;
+            font-size: 12.5px;
+            line-height: 1.55;
+            overflow-y: auto;
+        }
+        .surface.desk .readme .cmd {
+            font: 12px/1.5 var(--d-mono);
+            color: var(--d-teal);
+            margin-bottom: 1.1em;
+            padding-bottom: 0.4em;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+        }
+        .surface.desk .readme .cmd em {
+            color: #ff9ebb;
+            font-style: normal;
+        }
+        .surface.desk .readme h4 {
+            font: 12.5px/1 var(--d-mono);
+            color: #ff9ebb;
+            margin: 1.4em 0 0.6em;
+            font-weight: 700;
+        }
+        .surface.desk .readme h4:before {
+            content: "== ";
+            color: #6d6480;
+        }
+        .surface.desk .readme p {
+            margin: 0.5em 0;
+            color: #c4bcd0;
+        }
+        .surface.desk .readme ul {
+            gap: 0.45em;
+            margin: 0.4em 0;
+            padding: 0;
+            list-style: none;
+            display: grid;
+        }
+        .surface.desk .readme li {
+            padding-left: 1.2em;
+            position: relative;
+            color: #cfc8db;
+        }
+        .surface.desk .readme li:before {
+            content: "•";
+            color: var(--d-amber);
+            position: absolute;
+            left: 0.15em;
+        }
+        .surface.desk .readme .deps {
+            font: 11px/1.6 var(--d-mono);
+            color: var(--d-dim);
+            margin-top: 1.4em;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 0.6em 0.8em;
+            border-radius: 6px;
+        }
+        .surface.desk .readme .deps b {
+            color: var(--d-amber);
+            font-weight: 600;
+        }
+        .surface.desk .readme .deps em {
+            color: var(--d-teal);
+            font-style: normal;
+        }
+        .surface.desk .readme .gh {
+            margin-top: 1.1em;
+            font: 11.5px var(--d-mono);
+        }
+        .surface.desk .readme .gh a {
+            color: #ff9ebb;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        @media (max-width: 900px) {
+            #projects-monitor-surface, .projects-monitor-surface { display: none !important; }
+        .surface.desk {
+                width: calc(100vw - 20px) !important;
+                height: calc(100vh - 120px) !important;
+                left: 10px !important;
+                top: 60px !important;
+                transform: none !important;
+                font-size: 11px;
+            }
+            .surface.desk .tiles {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto;
+                grid-template-areas: "p1" "p2" "p3" "p4" "p5" "fetch";
+                position: static;
+                overflow-y: auto;
+            }
+            .surface.desk .case {
+                grid-template-columns: 1fr;
+                position: static;
+                overflow-y: auto;
+            }
+            .surface.desk .dview {
+                overflow-y: auto;
+            }
+        }
+
+
+        .board-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 4px;
+        }
+        .board-head .kicker {
+            margin: 0;
+            letter-spacing: 0.22em;
+            color: #f4e7e2;
+            background: #1b1f33;
+            align-self: flex-start;
+            padding: 6px 14px;
+            font-size: 13px;
+            font-weight: 800;
+            text-transform: uppercase;
+            border-radius: 4px;
+        }
+        .board-head .cv {
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #ffffff;
+            background: #244735;
+            border: 1px solid #84a98c;
+            padding: 6px 14px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11.5px;
+            font-weight: 700;
+            text-decoration: none;
+            border-radius: 999px;
+            transition: all 0.2s ease;
+        }
+        .board-head .cv:hover {
+            background: #183325;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(36, 71, 53, 0.3);
+        }
+
+        .board .notes {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding: 0;
+        }
+        .board .note {
+            background: #fbfbf9;
+            border-radius: 10px;
+            padding: 18px 20px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            position: relative;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14), 0 1px 3px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(0, 0, 0, 0.06);
+        }
+        .board .pin {
+            background: #e11d48;
+            border-radius: 50%;
+            width: 14px;
+            height: 14px;
+            position: absolute;
+            top: -7px;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+            border: 1.5px solid rgba(255, 255, 255, 0.9);
+        }
+        .board .note:nth-child(2) .pin {
+            background: #0284c7;
+        }
+
+        .board .note-head-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 12px;
+            margin-top: 2px;
+        }
+        .board h3 {
+            margin: 0;
+            color: #1b1f33;
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+        }
+        .board .role {
+            margin: 0;
+            color: #244735;
+            font-size: 13.5px;
+            font-weight: 700;
+        }
+        .board .when {
+            margin: 0;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #64748b;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .board ul {
+            margin: 6px 0 0;
+            padding: 0;
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .board li {
+            color: #334155;
+            border-left: 2.5px solid #84a98c;
+            padding-left: 10px;
+            font-size: 13px;
+            line-height: 1.5;
         }
 
         /* ---------------- EDUCATION CALLOUTS & SVG LEADER LINES ---------------- */
@@ -507,6 +1228,29 @@
             opacity: 1;
         }
 
+        /* Loader: Clean, lightweight spinner on matching studio ivory background */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: #F4EFE7;
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.3s ease;
+        }
+        .loader-spinner {
+            width: 36px;
+            height: 36px;
+            border: 3px solid rgba(36, 71, 53, 0.15);
+            border-top-color: var(--accent-green);
+            border-radius: 50%;
+            animation: spin 0.75s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
         @media (max-width: 900px) {
             .top-navbar { padding: 0 20px; }
             .nav-center-links { display: none; }
@@ -514,6 +1258,7 @@
             .hero-heading { font-size: 38px; }
             .hero-lead { font-size: 16px; }
             .undock-btn { left: 20px; }
+            .experience-panel-wrapper { right: 20px; left: 20px; max-width: 100%; top: auto; bottom: 20px; transform: none; max-height: 55vh; }
             .edu-callout-card { left: 20px; right: 20px; width: auto; max-width: calc(100vw - 40px); }
         }
 
@@ -529,6 +1274,21 @@
         }
         .badge-flip-control:hover { background: #e9dcfb; }
         .badge-flip-control:focus-visible { outline: 3px solid #550cc5; outline-offset: 3px; }
+        @media (max-width: 900px) {
+            .surface.board, .surface.board.active {
+                left: 12px;
+                right: 12px;
+                top: auto;
+                bottom: 16px;
+                width: auto;
+                max-width: none;
+                max-height: 48vh;
+                transform: none;
+                padding: 16px;
+            }
+            .board .note-head-row { flex-wrap: wrap; gap: 5px; }
+            .board-head { flex-wrap: wrap; gap: 10px; }
+        }
 
         .experience-controls[hidden], .skills-controls[hidden] { display: none; }
         .experience-controls, .skills-controls {
@@ -578,6 +1338,13 @@
             box-shadow: 0 4px 12px rgba(36, 71, 53, 0.25);
         }
         #monitor-controls { width: max-content; justify-content: center; }
+        #monitor-behance-link {
+            display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+            min-height: 44px; padding: 7px 14px; border-radius: 100px;
+            color: var(--text-charcoal); font: 600 14px 'Montserrat', sans-serif;
+            text-decoration: none; transition: background .2s, color .2s;
+        }
+        #monitor-behance-link:hover { color: var(--accent-green); background: rgba(36,71,53,.08); }
         .badge-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
             overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
         @media (max-width: 600px) {
@@ -589,6 +1356,14 @@
             .interactive-scene-hint { max-width: calc(100vw - 32px); width: max-content; text-align: center; font-size: 12px; }
         }
         .ui-icon { width: 20px; height: 20px; flex-shrink: 0; vertical-align: -4px; }
+        .phone-card-icon .ui-icon, .phone-dock-icon .ui-icon { width: 20px; height: 20px; }
+        .contact-connect[hidden] { display: none; }
+        .contact-connect { position: fixed; bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+            left: 50%; transform: translateX(-50%); z-index: 85; min-height: 48px;
+            padding: 12px 24px; gap: 10px; text-decoration: none;
+            box-shadow: 0 8px 24px rgba(36,71,53,.22); }
+        .contact-connect:hover { transform: translateX(-50%) translateY(-1px); }
+        .contact-connect:focus-visible { outline: 3px solid #84a98c; outline-offset: 4px; }
         a.btn-nav-cta, a.btn-secondary-hero { text-decoration: none; }
         #room-touchpoints[hidden], .room-touchpoint[hidden] { display: none; }
         #room-touchpoints { position: fixed; inset: 0; z-index: 40; pointer-events: none; }
@@ -637,35 +1412,30 @@
     </style>
     <link rel="stylesheet" href="mobile.css?v=20261223-smooth">
     <link rel="stylesheet" href="room-lighting.css?v=20261222-room">
-    <link rel="stylesheet" href="room-ui.css">
 </head>
 <body data-room-mode="night">
-    <noscript><p class="no-script">The 3D room needs JavaScript. <a href="overview.html">Read the portfolio on one page</a>.</p></noscript>
-    <div id="canvas-container" role="img" aria-label="A 3D home studio: a designer at a desk with a laptop, monitor and phone, a noticeboard and a wardrobe"></div>
+    <div id="canvas-container"></div>
     <nav id="room-touchpoints" aria-label="Explore the room" hidden></nav>
 
     <!-- Action Toast Notification -->
     <div class="action-toast" id="action-toast">Action Completed</div>
 
-    <!-- Loading: the copy is readable at once; the room arrives behind it -->
+    <!-- Loading Screen (Smooth minimal spinner) -->
     <div id="loader">
-        <div class="loader-pear" aria-hidden="true"><img src="pear.svg" alt=""><img id="loader-lit" src="pear.svg" alt=""></div>
-        <p id="loader-text" role="status">Waking up the room</p>
-        <a href="overview.html">Open the simple version</a>
+        <div class="loader-spinner"></div>
     </div>
-    <p id="route-status" class="badge-sr-only" role="status"></p>
 
     <!-- ---------------- TOP NAVBAR (Logo & Left Text Removed) ---------------- -->
     <header class="top-navbar">
 
         <!-- Center Links -->
-        <nav class="nav-center-links" aria-label="Studio">
-            <a class="nav-link active" data-section="0" href="#home">Home</a>
-            <a class="nav-link" data-section="1" href="#skills">Skills</a>
-            <a class="nav-link" data-section="3" href="#projects">Projects</a>
-            <a class="nav-link" data-section="2" href="#experience">Experience</a>
-            <a class="nav-link" data-section="4" href="#education">Education</a>
-            <a class="nav-link" data-section="5" href="#contact">Contact</a>
+        <nav class="nav-center-links">
+            <a class="nav-link active" data-section="0" onclick="goToSection(0)">Home</a>
+            <a class="nav-link" data-section="1" onclick="goToSection(1)">Skills</a>
+            <a class="nav-link" data-section="3" onclick="goToSection(3)">Projects</a>
+            <a class="nav-link" data-section="2" onclick="goToSection(2)">Experience</a>
+            <a class="nav-link" data-section="4" onclick="goToSection(4)">Education</a>
+            <a class="nav-link" data-section="5" onclick="goToSection(5)">Contact</a>
         </nav>
 
         <!-- Right CTA Button -->
@@ -685,10 +1455,9 @@
     <!-- ---------------- HERO SECTION (Right Side - Hierarchy Refined) ---------------- -->
     <div class="hero-panel-wrapper" id="hero-panel">
         <div class="hero-kicker">HI, I'M SAI PRANATHI</div>
-        <h1 class="hero-heading" aria-label="UI/UX &amp; Product Designer"><span class="typed-text"></span><span class="type-cursor">|</span></h1>
+        <h1 class="hero-heading"><span class="typed-text"></span><span class="type-cursor">|</span></h1>
         <div class="hero-accent-line"></div>
-        <div class="hero-pitch">
-        <p class="hero-lead">I designed UltraMind’s iOS app from the ground up. Now I design and develop websites and a CRM at Svelty.</p>
+        <p class="hero-lead">Passionate about understanding people, solving problems, and crafting meaningful product experiences.</p>
         <div class="hero-buttons">
             <button class="btn-primary-hero" onclick="goToSection(3)">
                 <span>View My Work <svg class="ui-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 18 18 6 M6 6h12v12"></path></svg></span>
@@ -696,7 +1465,6 @@
             <a class="btn-secondary-hero" href="mailto:boyinasaipranathi@gmail.com">
                 <span>Get in Touch</span>
             </a>
-        </div>
         </div>
     </div>
 
@@ -722,6 +1490,528 @@
 
     <!-- ---------------- SECTION 3: PROJECTS MONITOR DESK (RAOMUHAMMADHAMZA STYLE DESKTOP OS) ---------------- -->
     <div id="live-monitor-preview" class="live-monitor-preview" aria-label="Live Project Website"></div>
+    <section class="surface desk projects-monitor-surface" id="projects-monitor-surface" aria-label="Projects">
+        <!-- Desktop Top Bar -->
+        <div class="dbar">
+            <nav class="ws" aria-label="Projects Workspaces">
+                <button type="button" data-p="" aria-pressed="true">0 <b>all</b></button>
+                <button type="button" data-p="mental-health" aria-pressed="false">1 <b>mental-health</b></button>
+                <button type="button" data-p="campus-connect" aria-pressed="false">2 <b>campus-connect</b></button>
+                <button type="button" data-p="cms-websites" aria-pressed="false">3 <b>cms-websites</b></button>
+                <button type="button" data-p="ultramind" aria-pressed="false">4 <b>ultramind</b></button>
+                <button type="button" data-p="svelty-website" aria-pressed="false">5 <b>svelty-website</b></button>
+                <button type="button" data-p="svelty-crm" aria-pressed="false">6 <b>svelty-crm</b></button>
+            </nav>
+            <span class="tray" aria-hidden="true">
+                <span class="seen" data-seen>
+                    <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="3.5"></circle></svg>
+                    <span>2 here · 703 visitors</span>
+                </span>
+                <svg viewBox="0 0 16 16"><path d="M1.5 6a9 9 0 0 1 13 0M4 8.6a5.4 5.4 0 0 1 8 0M6.4 11.1a2 2 0 0 1 3.2 0"></path></svg>
+                <svg viewBox="0 0 16 16"><path d="M2 6h3l4-3v10l-4-3H2zM11.5 5.5a3.5 3.5 0 0 1 0 5"></path></svg>
+                <span>IST</span>
+            </span>
+        </div>
+
+        <!-- Desktop Viewport -->
+        <div class="dview" data-scroll>
+            <!-- 0 ALL: 6 TILES GRID -->
+            <div class="tiles">
+                <!-- Tile 1: Mental Health -->
+                <button type="button" class="tile" data-p="mental-health" style="grid-area: p1">
+                    <span class="t"><b>Mental Health</b><span class="ctl"><i></i><i></i><i></i></span></span>
+                    <div class="tile-preview">
+                        <!-- SVG Graphic Mockup for Mental Health App -->
+                        <img src="mental_health_behance_cover.webp" alt="Mood and Mind Insights Behance cover" style="width:100%;height:100%;object-fit:cover;display:block;">
+                    </div>
+                    <span class="meta">
+                        <span class="nm">Mental Health App</span>
+                        <span class="pitch">Android Dashboard · UI Design</span>
+                    </span>
+                </button>
+
+                                <!-- Tile 2: Campus Connect -->
+                <button type="button" class="tile" data-p="campus-connect" style="grid-area: p2">
+                    <span class="t"><b>Campus Connect</b><span class="ctl"><i></i><i></i><i></i></span></span>
+                    <div class="tile-preview" style="padding:0; background:#f6fbf8;">
+                        <img src="campus_connect_behance_cover.webp" alt="Campus Connect Behance cover" style="width:100%; height:100%; object-fit:cover; object-position:center; display:block;"></div>
+                    <span class="meta">
+                        <span class="nm">Campus Connect</span>
+                        <span class="pitch">College Management · UI/UX Design</span>
+                    </span>
+                </button>
+
+                <!-- Tile 3: CMS Websites -->
+                <button type="button" class="tile" data-p="cms-websites" style="grid-area: p3">
+                    <span class="t"><b>CMS Websites</b><span class="ctl"><i></i><i></i><i></i></span></span>
+                    <div class="tile-preview">
+                        <svg viewBox="0 0 320 180" width="100%" height="100%">
+                            <rect width="320" height="180" rx="6" fill="#13101c"/>
+                            <!-- VibrantVista Fest Card -->
+                            <rect x="18" y="16" width="135" height="148" rx="8" fill="url(#festGrad)"/>
+                            <defs>
+                                <linearGradient id="festGrad" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0%" stop-color="#3d1838"/>
+                                    <stop offset="100%" stop-color="#1e1026"/>
+                                </linearGradient>
+                            </defs>
+                            <text x="28" y="38" fill="#ff9ebb" font-size="11" font-family="sans-serif" font-weight="bold">VibrantVista '25</text>
+                            <text x="28" y="52" fill="#e0b8cc" font-size="8.5" font-family="sans-serif">Cultural Festival Fest</text>
+                            <rect x="28" y="70" width="115" height="24" rx="4" fill="#58214f"/>
+                            <text x="36" y="86" fill="#fff" font-size="9" font-family="'Space Mono', monospace">03d : 14h : 22m</text>
+                            <rect x="28" y="105" width="85" height="20" rx="4" fill="#ff9ebb"/>
+                            <text x="36" y="119" fill="#17121c" font-size="8.5" font-family="sans-serif" font-weight="bold">Book Passes</text>
+
+                            <!-- Ditya Jewellery Card -->
+                            <rect x="165" y="16" width="135" height="148" rx="8" fill="#161b17" stroke="#2d3b30" stroke-width="1"/>
+                            <text x="175" y="38" fill="#8fd3c1" font-size="11" font-family="serif" font-weight="bold">Ditya Jewellery</text>
+                            <text x="175" y="52" fill="#88a893" font-size="8.5" font-family="sans-serif">Handcrafted Gold & Emerald</text>
+                            <circle cx="232" cy="95" r="24" fill="#202c23" stroke="#8fd3c1" stroke-width="1.5"/>
+                            <text x="216" y="99" fill="#8fd3c1" font-size="10" font-family="serif">LUXURY</text>
+                            <rect x="175" y="130" width="115" height="20" rx="4" fill="#202c23"/>
+                            <text x="187" y="144" fill="#8fd3c1" font-size="8.5" font-family="sans-serif" font-weight="bold">View Collection <svg class="ui-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 18 18 6 M6 6h12v12"></path></svg></text>
+                        </svg>
+                    </div>
+                    <span class="meta">
+                        <span class="nm">CMS Websites</span>
+                        <span class="pitch">VibrantVista (Event) · Ditya Jewellery</span>
+                    </span>
+                </button>
+
+                <!-- Tile 4: Terminal fetch (Hamza Style Info Terminal) -->
+                <!-- Tile 4: Svelty CRM -->
+                <button type="button" class="tile" data-p="svelty-crm" style="grid-area: fetch">
+                    <span class="t"><b>Svelty CRM</b><span class="ctl"><i></i><i></i><i></i></span></span>
+                    <div class="tile-preview" style="padding:0; background:#0e111a;">
+                        <img src="svelty_crm_preview.webp" alt="Svelty CRM" style="width:100%; height:100%; object-fit:cover; object-position:top center; display:block;">
+                    </div>
+                    <span class="meta">
+                        <span class="nm">Svelty CRM</span>
+                        <span class="pitch">Agency Operations & Workflow SaaS</span>
+                    </span>
+                </button>
+
+                <!-- Tile 5: Ultramind Official Website -->
+                <button type="button" class="tile" data-p="ultramind" style="grid-area: p4">
+                    <span class="t"><b>Ultramind.life</b><span class="ctl"><i></i><i></i><i></i></span></span>
+                    <div class="tile-preview" style="padding:0; background:#0e111a;">
+                        <!-- Ultramind Website In-Tile Real Preview -->
+                        <div style="width:100%; height:100%; background:linear-gradient(135deg, #0b0e17, #131a29); padding:10px; box-sizing:border-box; display:flex; flex-direction:column; justify-content:space-between;">
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <span style="font-weight:800; font-size:12px; color:#8fd3c1; letter-spacing:0.05em; font-family:'Space Mono', monospace;">⚡ ULTRAMIND</span>
+                                <span style="font-size:9px; background:rgba(143, 211, 193, 0.15); color:#8fd3c1; padding:2px 8px; border-radius:10px; font-weight:600;">iOS App Store</span>
+                            </div>
+                            <div style="text-align:left;">
+                                <div style="font-weight:700; font-size:13px; color:#fff; line-height:1.2;">Architecting Intelligent Product Experiences</div>
+                                <div style="font-size:9px; color:#94a3b8; margin-top:4px;">Custom AI Workflows & Enterprise UX</div>
+                            </div>
+                            <div style="display:flex; gap:6px;">
+                                <span style="background:#1e293b; color:#cbd5e1; font-size:8.5px; padding:3px 6px; border-radius:4px;">AI Pipeline</span>
+                                <span style="background:#1e293b; color:#cbd5e1; font-size:8.5px; padding:3px 6px; border-radius:4px;">Design System</span>
+                                <span style="background:#1e293b; color:#cbd5e1; font-size:8.5px; padding:3px 6px; border-radius:4px;">Figma AI</span>
+                            </div>
+                        </div>
+                    </div>
+                    <span class="meta">
+                        <span class="nm">Ultramind.life Website</span>
+                        <span class="pitch">Official Website · Visual & Interaction</span>
+                    </span>
+                </button>
+
+                <!-- Tile 6: Svelty Website (Real Screenshot) -->
+                <button type="button" class="tile" data-p="svelty-website" style="grid-area: p5">
+                    <span class="t"><b>Svelty Website</b><span class="ctl"><i></i><i></i><i></i></span></span>
+                    <div class="tile-preview" style="padding:0; background:#000;">
+                        <img src="svelty_home_screen.webp" alt="Svelty Website" style="width:100%; height:100%; object-fit:cover; object-position:top center; display:block;">
+                    </div>
+                    <span class="meta">
+                        <span class="nm">Svelty Website</span>
+                        <span class="pitch">Agency Website · Marketing & Conversions</span>
+                    </span>
+                </button>
+            </div>
+
+            <!-- CASE 1: Mood &amp; Mind Insights -->
+            <article class="case" id="case-mental-health" hidden>
+                <div class="win app">
+                    <div class="t">
+                        <b>Mood &amp; Mind Insights</b>
+                        <span class="btns">
+                            <button type="button" data-back aria-label="Minimise, back to all projects">−</button>
+                            <button type="button" tabindex="-1" aria-hidden="true">□</button>
+                            <button type="button" data-back class="x" aria-label="Close, back to all projects">×</button>
+                        </span>
+                    </div>
+                    <div class="appbody">
+                        <h3>Mood &amp; Mind Insights</h3>
+                        <p class="tagline">Android Dashboard · UI Design</p>
+                        <div class="app-visual">
+                            <img src="mental_health_behance_cover.webp" alt="Mood and Mind Insights dashboard cover" style="width:100%;height:100%;max-height:380px;object-fit:cover;display:block;">
+                        </div>
+                        <figcaption>A self-insight dashboard for logical and creative daily patterns, with two switchable feeds and a calm, consistent chart language.</figcaption>
+                        <div class="case-action-row">
+                            <span style="font-size: 11px; color: var(--d-dim); font-family: var(--d-mono);">Role: UI Designer · Android · Figma</span>
+                            <a href="https://www.behance.net/gallery/258423315/Mood-Mind-Insights-Dashboard-Mobile-UI-Design" target="_blank" rel="noopener" class="btn-case-cta">View Behance Case Study <svg class="ui-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 18 18 6 M6 6h12v12"></path></svg></a>
+                        </div>
+                    </div>
+                </div>
+                <div class="win term">
+                    <div class="t">
+                        <b>terminal</b>&nbsp;· ~/projects/mental-health
+                        <span class="btns">
+                            <button type="button" data-back aria-label="Minimise, back to all projects">−</button>
+                            <button type="button" tabindex="-1" aria-hidden="true">□</button>
+                            <button type="button" data-back class="x" aria-label="Close, back to all projects">×</button>
+                        </span>
+                    </div>
+                    <div class="readme" data-scroll>
+                        <p class="cmd"><em>~/projects/mental-health</em> $ glow README.md</p>
+                        <h4>Project overview</h4>
+                        <p>An Android self-insight dashboard that presents daily patterns through two complementary views: logical activity and creative wellbeing.</p>
+                        <h4>What it explores</h4>
+                        <ul>
+                            <li>Left Brain mode presents focus, organisation and learning as measurable insights.</li>
+                            <li>Right Brain mode visualises mood, creativity, music, media and surroundings.</li>
+                            <li>A brain toggle switches the entire feed between the two modes.</li>
+                        </ul>
+                        <h4>Design approach</h4>
+                        <ul>
+                            <li>11 insight cards use a consistent visual language across six chart types.</li>
+                            <li>Rounded charts and a calm pastel palette make the dashboard approachable.</li>
+                            <li>Facial expressions, colour and labels communicate mood together, without relying on colour alone.</li>
+                        </ul>
+                        <p class="deps">Role: UI Design · Platform: Android · Tool: Figma</p>
+                        <p class="gh"><span>Case study: </span><a href="https://www.behance.net/gallery/258423315/Mood-Mind-Insights-Dashboard-Mobile-UI-Design" target="_blank" rel="noopener">behance.net · Mood &amp; Mind Insights</a></p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- CASE 2: Campus Connect -->
+            <article class="case" id="case-campus-connect" hidden>
+                <div class="win app">
+                    <div class="t">
+                        <b>Campus Connect</b>
+                        <span class="btns">
+                            <button type="button" data-back aria-label="Minimise, back to all projects">−</button>
+                            <button type="button" tabindex="-1" aria-hidden="true">□</button>
+                            <button type="button" data-back class="x" aria-label="Close, back to all projects">×</button>
+                        </span>
+                    </div>
+                    <div class="appbody">
+                        <h3>Campus Connect</h3>
+                        <p class="tagline">College Management · UI/UX Design</p>
+                        <div class="app-visual" style="padding:0; background:#f6fbf8; overflow:hidden;">
+                            <img src="campus_connect_behance_cover.webp" alt="Campus Connect UI/UX Case Study" class="project-mockup-img" style="width:100%; height:100%; max-height:380px; object-fit:cover; object-position:center; display:block; border-radius:8px;">
+                        </div>
+                        <figcaption>College information was scattered across notices, PDFs and chats. Campus Connect brings fees, syllabus, results and previous papers into one mobile experience.</figcaption>
+                        <div class="case-action-row">
+                            <span style="font-size: 11px; color: var(--d-dim); font-family: var(--d-mono);">Role: Solo UI/UX Designer · 2023</span>
+                            <a href="https://www.behance.net/gallery/257994833/Campus-Connect-College-Management-App-UIUX" target="_blank" rel="noopener" class="btn-case-cta" style="background:#0057ff; color:#ffffff; font-weight:bold;">View Behance Case Study <svg class="ui-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 18 18 6 M6 6h12v12"></path></svg></a>
+                        </div>
+                    </div>
+                </div>
+                <div class="win term">
+                    <div class="t">
+                        <b>terminal</b>&nbsp;· ~/projects/campus-connect
+                        <span class="btns">
+                            <button type="button" data-back aria-label="Minimise, back to all projects">−</button>
+                            <button type="button" tabindex="-1" aria-hidden="true">□</button>
+                            <button type="button" data-back class="x" aria-label="Close, back to all projects">×</button>
+                        </span>
+                    </div>
+                    <div class="readme" data-scroll>
+                        <p class="cmd"><em>~/projects/campus-connect</em> $ glow README.md</p>
+                        <h4>Why I built it</h4>
+                        <p>College information was scattered across notice boards, office counters, PDFs and group chats. Students spent time asking around and missed updates.</p>
+                        <h4>What it does</h4>
+                        <ul>
+                            <li>Brings year-wise fee dues, syllabus, semester results and previous papers into one mobile app.</li>
+                            <li>Places essential student tasks within two taps of Home.</li>
+                            <li>Includes error, empty and help states for a more complete experience.</li>
+                        </ul>
+                        <h4>Design process</h4>
+                        <ul>
+                            <li>4W+H problem framing, user roles, journey mapping and competitive analysis.</li>
+                            <li>Information architecture and flows for sign-in, fees, results, syllabus and papers.</li>
+                            <li>A Paper, Ink, Forest and Gilt design system with Libre Franklin typography.</li>
+                        </ul>
+                        <p class="deps">Role: Solo UI/UX Designer · Tool: Figma · Year: 2023</p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- CASE 3: CMS Websites -->
+            <article class="case" id="case-cms-websites" hidden>
+                <div class="win app" style="display:flex; flex-direction:column; overflow:hidden;">
+                    <div class="t">
+                        <b>CMS Websites</b>&nbsp;— VibrantVista Fest & Ditya Jewellery
+                        <span class="btns">
+                            <button type="button" data-back aria-label="Minimise, back to all projects">−</button>
+                            <button type="button" tabindex="-1" aria-hidden="true">□</button>
+                            <button type="button" data-back class="x" aria-label="Close, back to all projects">×</button>
+                        </span>
+                    </div>
+                    <div class="appbody" style="padding:0; gap:0; display:flex; flex-direction:column; overflow:hidden; flex:1; min-height:0; background:#080b12;">
+                        <!-- Tab switcher between the two CMS websites -->
+                        <div style="background:#131824; border-bottom:1px solid rgba(255,255,255,0.08); padding:8px 12px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex:none;">
+                            <div style="display:flex; gap:6px;">
+                                <button type="button" id="cms-tab-vv" onclick="switchCmsTab('vv')" style="background:#ff9ebb; color:#17121c; border:none; padding:4px 10px; border-radius:5px; font-family:'Space Mono', monospace; font-size:11px; font-weight:bold; cursor:pointer;">1 VibrantVista Fest</button>
+                                <button type="button" id="cms-tab-ditya" onclick="switchCmsTab('ditya')" style="background:rgba(255,255,255,0.08); color:#cbd5e1; border:1px solid rgba(255,255,255,0.15); padding:4px 10px; border-radius:5px; font-family:'Space Mono', monospace; font-size:11px; cursor:pointer;">2 Ditya Jewellery</button>
+                            </div>
+                            <div id="cms-url-vv" style="background:#0b0f19; padding:4px 10px; border-radius:6px; font-size:11px; color:#ff9ebb; font-family:'Space Mono', monospace; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; border:1px solid rgba(255,255,255,0.06);">
+                                🔒 https://brau-vibrantvista2k24.42web.io
+                            </div>
+                            <div id="cms-url-ditya" style="background:#0b0f19; padding:4px 10px; border-radius:6px; font-size:11px; color:#8fd3c1; font-family:'Space Mono', monospace; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; border:1px solid rgba(255,255,255,0.06); display:none;">
+                                🔒 https://dityajewellery.great-site.net
+                            </div>
+                            <div style="display:flex; gap:6px;">
+                                <a id="cms-link-vv" href="https://brau-vibrantvista2k24.42web.io" target="_blank" rel="noopener" style="font-size:11px; color:#ff9ebb; text-decoration:none; background:rgba(255,158,187,0.12); border:1px solid rgba(255,158,187,0.3); padding:3px 8px; border-radius:4px; font-family:'Space Mono', monospace; font-weight:bold;">Open <svg class="ui-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 18 18 6 M6 6h12v12"></path></svg></a>
+                                <a id="cms-link-ditya" href="https://dityajewellery.great-site.net" target="_blank" rel="noopener" style="font-size:11px; color:#8fd3c1; text-decoration:none; background:rgba(143,211,193,0.12); border:1px solid rgba(143,211,193,0.3); padding:3px 8px; border-radius:4px; font-family:'Space Mono', monospace; font-weight:bold; display:none;">Open <svg class="ui-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 18 18 6 M6 6h12v12"></path></svg></a>
+                            </div>
+                        </div>
+                        <!-- Live Website Iframes -->
+                        <div class="app-visual" style="flex:1; width:100%; height:100%; min-height:0; max-height:none; padding:0; margin:0; background:#080b12; overflow:hidden; position:relative; border-radius:0;">
+                            <iframe id="iframe-vv" src="https://brau-vibrantvista2k24.42web.io" title="VibrantVista Cultural Fest" style="width:100%; height:100%; border:none; display:block; background:#1a1024;" allow="fullscreen;"></iframe>
+                            <iframe id="iframe-ditya" src="https://dityajewellery.great-site.net" title="Ditya Jewellery" style="width:100%; height:100%; border:none; display:none; background:#0f1813;" allow="fullscreen;"></iframe>
+                        </div>
+                        <div class="case-action-row" style="padding:8px 12px; margin:0; background:#0c0e17; border-top:1px solid var(--d-line); flex:none;">
+                            <span style="font-size:11px; color:var(--d-dim); font-family:var(--d-mono);">Role: Web & Visual Designer</span>
+                            <div style="display:flex; gap:8px;">
+                                <a href="https://brau-vibrantvista2k24.42web.io" target="_blank" rel="noopener" class="btn-case-cta" style="background:#ff9ebb; color:#17121c;">VibrantVista <svg class="ui-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 18 18 6 M6 6h12v12"></path></svg></a>
+                                <a href="https://dityajewellery.great-site.net" target="_blank" rel="noopener" class="btn-case-cta" style="background:#8fd3c1; color:#17121c;">Ditya Jewellery <svg class="ui-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 18 18 6 M6 6h12v12"></path></svg></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="win term">
+                    <div class="t">
+                        <b>terminal</b>&nbsp;· ~/projects/cms-websites
+                        <span class="btns">
+                            <button type="button" data-back aria-label="Minimise, back to all projects">−</button>
+                            <button type="button" tabindex="-1" aria-hidden="true">□</button>
+                            <button type="button" data-back class="x" aria-label="Close, back to all projects">×</button>
+                        </span>
+                    </div>
+                    <div class="readme" data-scroll>
+                        <p class="cmd"><em>~/projects/cms-websites</em> $ glow README.md</p>
+                        <h4>Why I built it</h4>
+                        <p>Different client projects require distinctly tailored content models. A university cultural fest demands high visual excitement, real-time ticket sales countdowns, and schedule browsing under surge traffic.</p>
+                        <p>Conversely, a luxury jewellery brand requires timeless editorial typography, serene spacing, high-resolution product carousels, and straightforward inquiry pathways.</p>
+                        <h4>What it does</h4>
+                        <ul>
+                            <li>VibrantVista: Interactive schedule matrix, pass registration forms, artist spotlight carousel, and venue navigation.</li>
+                            <li>Ditya Jewellery: Catalog filtering by metal and gem types, product detail lightboxes, and WhatsApp/concierge direct inquiry.</li>
+                            <li>Custom WordPress backend configurations allowing non-technical teams to update schedules and products safely.</li>
+                            <li>Responsive breakpoint optimization ensuring flawless readability across phones, tablets, and wide monitors.</li>
+                        </ul>
+                        <h4>How it's built</h4>
+                        <ul>
+                            <li>Wireframed and styled in Figma prior to production implementation in WordPress CMS.</li>
+                            <li>Engineered custom page templates with visual hierarchy optimized for fast comprehension and conversions.</li>
+                            <li>Image compression and lazy loading routines to ensure rapid load times even on spotty mobile networks.</li>
+                        </ul>
+                        <p class="deps">"<b>tools</b>": [<em>"WordPress"</em>, <em>"Figma"</em>, <em>"Content Presentation"</em>, <em>"Visual Design"</em>]</p>
+                        <p class="gh" style="display:flex; gap:14px; flex-wrap:wrap;"><span>Live Websites:</span> <a href="https://brau-vibrantvista2k24.42web.io" target="_blank" rel="noopener">brau-vibrantvista2k24.42web.io <svg class="ui-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 18 18 6 M6 6h12v12"></path></svg></a> &nbsp;·&nbsp; <a href="https://dityajewellery.great-site.net" target="_blank" rel="noopener">dityajewellery.great-site.net <svg class="ui-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 18 18 6 M6 6h12v12"></path></svg></a></p>
+                    </div>
+                </div>
+            </article>
+
+                        <!-- CASE 4: Ultramind.life Official Website -->
+            <article class="case" id="case-ultramind" hidden>
+                <div class="win app" style="display:flex; flex-direction:column; overflow:hidden;">
+                    <div class="t">
+                        <b>ultramind.life</b>&nbsp;— Official Corporate Website
+                        <span class="btns">
+                            <button type="button" data-back aria-label="Minimise, back to all projects">−</button>
+                            <button type="button" tabindex="-1" aria-hidden="true">□</button>
+                            <button type="button" data-back class="x" aria-label="Close, back to all projects">×</button>
+                        </span>
+                    </div>
+                    <div class="appbody" style="padding:0; gap:0; display:flex; flex-direction:column; overflow:hidden; flex:1; min-height:0; background:#080b12;">
+                        <!-- Browser URL Bar -->
+                        <div style="background:#131824; border-bottom:1px solid rgba(255,255,255,0.08); padding:8px 12px; display:flex; align-items:center; gap:8px; flex:none;">
+                            <div style="display:flex; gap:5px;">
+                                <span style="width:9px; height:9px; border-radius:50%; background:#ef4444; display:inline-block;"></span>
+                                <span style="width:9px; height:9px; border-radius:50%; background:#f59e0b; display:inline-block;"></span>
+                                <span style="width:9px; height:9px; border-radius:50%; background:#10b981; display:inline-block;"></span>
+                            </div>
+                            <div style="background:#0b0f19; padding:5px 12px; border-radius:6px; font-size:11.5px; color:#8fd3c1; font-family:'Space Mono', monospace; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; border:1px solid rgba(255,255,255,0.06); display:flex; align-items:center; gap:6px;">
+                                <span>🔒</span>
+                                <span>https://ultramind.life</span>
+                            </div>
+                            <a href="https://ultramind.life" target="_blank" rel="noopener" style="font-size:11px; color:#ff9ebb; text-decoration:none; background:rgba(255,158,187,0.12); border:1px solid rgba(255,158,187,0.3); padding:4px 10px; border-radius:5px; font-family:'Space Mono', monospace; white-space:nowrap; font-weight:bold;">Open <svg class="ui-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 18 18 6 M6 6h12v12"></path></svg></a>
+                        </div>
+                        <!-- Live Website Iframe -->
+                        <div class="app-visual" style="flex:1; width:100%; height:100%; min-height:0; max-height:none; padding:0; margin:0; background:#080b12; overflow:hidden; border-radius:0;">
+                            <iframe src="https://ultramind.life" title="Ultramind.life Official Website" style="width:100%; height:100%; border:none; display:block; background:#080b12;" allow="fullscreen; clipboard-read; clipboard-write;"></iframe>
+                        </div>
+                        <div class="case-action-row" style="padding:8px 12px; margin:0; background:#0c0e17; border-top:1px solid var(--d-line); flex:none;">
+                            <span style="font-size:11px; color:var(--d-dim); font-family:var(--d-mono);">Role: Lead Product Designer @ UltraMind</span>
+                            <a href="https://ultramind.life" target="_blank" rel="noopener" class="btn-case-cta" style="background:linear-gradient(90deg, #8fd3c1, #ff9ebb);">Visit ultramind.life <svg class="ui-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 18 18 6 M6 6h12v12"></path></svg></a>
+                        </div>
+                    </div>
+                </div>
+                <div class="win term">
+                    <div class="t">
+                        <b>terminal</b>&nbsp;· ~/projects/ultramind
+                        <span class="btns">
+                            <button type="button" data-back aria-label="Minimise, back to all projects">−</button>
+                            <button type="button" tabindex="-1" aria-hidden="true">□</button>
+                            <button type="button" data-back class="x" aria-label="Close, back to all projects">×</button>
+                        </span>
+                    </div>
+                    <div class="readme" data-scroll>
+                        <p class="cmd"><em>~/projects/ultramind</em> $ glow README.md</p>
+                        <h4>Why I built it</h4>
+                        <p>As Product Designer at Ultramind, I designed the product experience from the early stages, including user flows, wireframes, high-fidelity UI, widgets, and interactive prototypes for the iOS application, alongside designing the official Ultramind website.</p>
+                        <p>The mission was to make complex AI capabilities transparent, accessible, and delighting for end-users while building a coherent brand and design system across web and mobile.</p>
+                        <h4>What it does</h4>
+                        <ul>
+                            <li>Designed the official Ultramind corporate website communicating AI consulting & product capabilities.</li>
+                            <li>Designed user flows, wireframes, high-fidelity UI, widgets, and prototypes for the iOS app (now on the App Store).</li>
+                            <li>Translated product requirements and user needs into clear, usable interfaces.</li>
+                            <li>Collaborated with developers and managers to review designs, resolve usability issues, and refine components.</li>
+                            <li>Built automation workflows to streamline repetitive design and handoff tasks.</li>
+                        </ul>
+                        <h4>How it's built</h4>
+                        <ul>
+                            <li>Engineered in Figma using Auto Layout, components, variants, variables, and unified design libraries.</li>
+                            <li>Used Figma AI, Claude, and Adobe tools for rapid design research, ideation, animation, and visual effects.</li>
+                            <li>Maintained consistency in structure, usability, and visual quality across product and web platforms.</li>
+                        </ul>
+                        <p class="deps">"<b>tools</b>": [<em>"Figma"</em>, <em>"Figma AI"</em>, <em>"Claude"</em>, <em>"Design Systems"</em>, <em>"iOS Design"</em>, <em>"Webflow"</em>]</p>
+                        <p class="gh"><span>Official Platform: </span><a href="https://ultramind.life" target="_blank" rel="noopener">ultramind.life <svg class="ui-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 18 18 6 M6 6h12v12"></path></svg></a></p>
+                    </div>
+                </div>
+            </article>
+
+<!-- CASE 4: Svelty Website -->
+            <article class="case" id="case-svelty-website" hidden>
+                <div class="win app" style="display:flex; flex-direction:column; overflow:hidden;">
+                    <div class="t">
+                        <b>svelty.in</b>&nbsp;— Agency Website
+                        <span class="btns">
+                            <button type="button" data-back aria-label="Minimise, back to all projects">−</button>
+                            <button type="button" tabindex="-1" aria-hidden="true">□</button>
+                            <button type="button" data-back class="x" aria-label="Close, back to all projects">×</button>
+                        </span>
+                    </div>
+                    <div class="appbody" style="padding:0; gap:0; display:flex; flex-direction:column; overflow:hidden; flex:1; min-height:0; background:#000;">
+                        <!-- Browser URL Bar -->
+                        <div style="background:#131824; border-bottom:1px solid rgba(255,255,255,0.08); padding:8px 12px; display:flex; align-items:center; gap:8px; flex:none;">
+                            <div style="display:flex; gap:5px;">
+                                <span style="width:9px; height:9px; border-radius:50%; background:#ef4444; display:inline-block;"></span>
+                                <span style="width:9px; height:9px; border-radius:50%; background:#f59e0b; display:inline-block;"></span>
+                                <span style="width:9px; height:9px; border-radius:50%; background:#10b981; display:inline-block;"></span>
+                            </div>
+                            <div style="background:#0b0f19; padding:5px 12px; border-radius:6px; font-size:11.5px; color:#8fd3c1; font-family:'Space Mono', monospace; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; border:1px solid rgba(255,255,255,0.06); display:flex; align-items:center; gap:6px;">
+                                <span>🔒</span>
+                                <span>https://svelty.in</span>
+                            </div>
+                            <a href="https://svelty.in" target="_blank" rel="noopener" style="font-size:11px; color:#ff9ebb; text-decoration:none; background:rgba(255,158,187,0.12); border:1px solid rgba(255,158,187,0.3); padding:4px 10px; border-radius:5px; font-family:'Space Mono', monospace; white-space:nowrap; font-weight:bold;">Open <svg class="ui-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 18 18 6 M6 6h12v12"></path></svg></a>
+                        </div>
+                        <!-- Official Website Visual -->
+                        <div class="app-visual" style="flex:1; width:100%; height:100%; min-height:0; max-height:none; padding:0; margin:0; background:#000; overflow:hidden; border-radius:0;">
+                            <img src="svelty_home_screen.webp" alt="Svelty Official Website" style="width:100%; height:100%; object-fit:cover; object-position:top center; display:block;">
+                        </div>
+                        <div class="case-action-row" style="padding:8px 12px; margin:0; background:#0c0e17; border-top:1px solid var(--d-line); flex:none;">
+                            <span style="font-size:11px; color:var(--d-dim); font-family:var(--d-mono);">Role: Lead Website Designer & Developer</span>
+                            <a href="https://svelty.in" target="_blank" rel="noopener" class="btn-case-cta">Visit svelty.in <svg class="ui-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 18 18 6 M6 6h12v12"></path></svg></a>
+                        </div>
+                    </div>
+                </div>
+                <div class="win term">
+                    <div class="t">
+                        <b>terminal</b>&nbsp;· ~/projects/svelty-website
+                        <span class="btns">
+                            <button type="button" data-back aria-label="Minimise, back to all projects">−</button>
+                            <button type="button" tabindex="-1" aria-hidden="true">□</button>
+                            <button type="button" data-back class="x" aria-label="Close, back to all projects">×</button>
+                        </span>
+                    </div>
+                    <div class="readme" data-scroll>
+                        <p class="cmd"><em>~/projects/svelty-website</em> $ glow README.md</p>
+                        <h4>Why I built it</h4>
+                        <p>Marketing agency websites often rely on buzzwords and bloated animations that cause bounce rates to soar. The mission for Svelty's web presence was to showcase immediate design competence, clarity of offer, and irresistible conversion funnels.</p>
+                        <h4>What it does</h4>
+                        <ul>
+                            <li>Engaging hero section with clear value propositions and low-friction consultation booking.</li>
+                            <li>Interactive portfolio grid highlighting measurable business metrics and client outcomes.</li>
+                            <li>Dynamic service selector tool allowing prospective clients to estimate scope and timelines.</li>
+                            <li>Responsive design tuned for instantaneous visual feedback across mobile and desktop.</li>
+                        </ul>
+                        <h4>How it's built</h4>
+                        <ul>
+                            <li>UI/UX design crafted in Figma with Claude-assisted design system tokenization.</li>
+                            <li>Layout structured for visual attention flow and conversion rate optimization (CRO).</li>
+                            <li>Typography and spacing calibrated for scannability and strong executive impression.</li>
+                        </ul>
+                        <p class="deps">"<b>tools</b>": [<em>"Figma"</em>, <em>"Claude Design"</em>, <em>"Attention Capture"</em>, <em>"Conversion Focus"</em>]</p>
+                        <p class="gh"><span>Live Website: </span><a href="https://svelty.in" target="_blank" rel="noopener">svelty.in <svg class="ui-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 18 18 6 M6 6h12v12"></path></svg></a></p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- CASE 5: Svelty CRM -->
+            <article class="case" id="case-svelty-crm" hidden>
+                <div class="win app">
+                    <div class="t">
+                        <b>Svelty CRM</b>
+                        <span class="btns">
+                            <button type="button" data-back aria-label="Minimise, back to all projects">−</button>
+                            <button type="button" tabindex="-1" aria-hidden="true">□</button>
+                            <button type="button" data-back class="x" aria-label="Close, back to all projects">×</button>
+                        </span>
+                    </div>
+                    <div class="appbody">
+                        <h3>Svelty CRM</h3>
+                        <p class="tagline">CRM Platform · Workflow Management</p>
+                        <div class="app-visual" style="background:#0f1118; border-radius:8px; overflow:hidden;">
+                            <img src="svelty_crm_preview.webp" alt="Svelty CRM Dashboard" style="width:100%; height:auto; display:block; border-radius:8px;">
+                        </div>
+                        <figcaption>Designed and developed Svelty's CRM platform to manage roles, responsibilities, tasks, and workflows.</figcaption>
+                        <div class="case-action-row">
+                            <span style="font-size: 11px; color: var(--d-dim); font-family: var(--d-mono);">Role: Lead Product Designer</span>
+                            <a href="https://crm.svelty.in" target="_blank" rel="noopener" class="btn-case-cta">Open crm.svelty.in <svg class="ui-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 18 18 6 M6 6h12v12"></path></svg></a>
+                        </div>
+                    </div>
+                </div>
+                <div class="win term">
+                    <div class="t">
+                        <b>terminal</b>&nbsp;· ~/projects/svelty-crm
+                        <span class="btns">
+                            <button type="button" data-back aria-label="Minimise, back to all projects">−</button>
+                            <button type="button" tabindex="-1" aria-hidden="true">□</button>
+                            <button type="button" data-back class="x" aria-label="Close, back to all projects">×</button>
+                        </span>
+                    </div>
+                    <div class="readme" data-scroll>
+                        <p class="cmd"><em>~/projects/svelty-crm</em> $ glow README.md</p>
+                        <h4>Why I built it</h4>
+                        <p>Managing rapidly growing client pipelines across multiple teams often devolves into messy spreadsheets and missed milestones. Standard enterprise CRMs are overly complicated, cluttered with unused modules, and slow down account executives.</p>
+                        <p>I designed Svelty CRM to bring clarity and speed to workflow execution, role-based delegation, and pipeline velocity.</p>
+                        <h4>What it does</h4>
+                        <ul>
+                            <li>Visual drag-and-drop Kanban deal pipeline with real-time conversion probability forecasting.</li>
+                            <li>Granular role-based permissions and dedicated workspaces for SDRs, Account Managers, and Executives.</li>
+                            <li>Unified client activity log capturing communications, task assignments, and milestone deliverables.</li>
+                            <li>Executive analytics overview tracking team velocity, deal sizes, and quarterly revenue goals.</li>
+                        </ul>
+                        <h4>How it's built</h4>
+                        <ul>
+                            <li>Comprehensive UI design system created in Figma featuring 80+ modular components and data table states.</li>
+                            <li>Information architecture optimized to minimize clicks and eliminate navigational dead-ends.</li>
+                            <li>Dark mode palette designed for high contrast and sustained power user focus throughout long working days.</li>
+                        </ul>
+                        <p class="deps">"<b>tools</b>": [<em>"Figma"</em>, <em>"Claude Design"</em>, <em>"Role Management"</em>, <em>"Task Tracking"</em>, <em>"Workflows"</em>]</p>
+                        <p class="gh"><span>Platform Architecture: </span><a href="https://crm.svelty.in" target="_blank" rel="noopener">crm.svelty.in <svg class="ui-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 18 18 6 M6 6h12v12"></path></svg></a></p>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </section>
+
+
     <!-- Section 4: Education (Cupboard Wardrobe & Straight Horizontal Leader Lines) -->
     <svg class="education-lines-overlay" id="edu-lines-svg">
         <path id="edu-line-btech" stroke="#242522" stroke-width="2.5" fill="none" stroke-dasharray="5,4" opacity="0.9" />
@@ -761,12 +2051,127 @@
         </div>
     </div>
 
-    <nav id="contact-connect" class="skills-controls" aria-label="Contact" hidden>
-        <a class="primary" href="mailto:boyinasaipranathi@gmail.com">Email me</a>
-        <a href="https://www.linkedin.com/in/sai-pranathi-boyina-193ba723b/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-        <a href="Boyina_Sai_Pranathi_CV.pdf" target="_blank" rel="noopener">Resume</a>
-        <a href="https://www.behance.net/saipraboyina2" target="_blank" rel="noopener noreferrer">Behance</a>
-    </nav>
+    <!-- ---------------- SECTION 5: CONTACT PHONE MOCKUP PANEL ---------------- -->
+    <div class="contact-backdrop" id="contact-backdrop"></div>
+    <div class="contact-panel-wrapper" id="contact-panel">
+        <div class="phone-device">
+            <!-- Notch / Status Bar -->
+            <div class="phone-status-bar">
+                <span class="phone-status-time" id="phone-top-time">03:22</span>
+                <div class="phone-punchhole-cam"></div>
+                <div class="phone-status-icons">
+                    <!-- Signal Bars SVG -->
+                    <svg width="15" height="11" viewBox="0 0 15 11" fill="currentColor">
+                        <rect x="0" y="8" width="2.5" height="3" rx="0.6"/>
+                        <rect x="4" y="5.5" width="2.5" height="5.5" rx="0.6"/>
+                        <rect x="8" y="3" width="2.5" height="8" rx="0.6"/>
+                        <rect x="12" y="0" width="2.5" height="11" rx="0.6"/>
+                    </svg>
+                    <!-- WiFi SVG -->
+                    <svg width="15" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
+                        <path d="M1.42 9a16 16 0 0 1 21.16 0"/>
+                        <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+                        <line x1="12" y1="20" x2="12.01" y2="20"/>
+                    </svg>
+                    <!-- Battery SVG -->
+                    <svg width="20" height="10" viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="1" y="1" width="19" height="10" rx="2.5"/>
+                        <path d="M22 4v4" />
+                        <rect x="3" y="3" width="14" height="6" rx="1.5" fill="currentColor" />
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Big Digital Clock -->
+            <div class="phone-clock-display" id="phone-big-clock">03:22</div>
+            <div class="phone-date-display">
+                <span class="phone-date-dot"></span>
+                <span id="phone-date-text">HYDERABAD, INDIA</span>
+            </div>
+
+            <!-- Profile Info (Left-aligned) -->
+            <div class="phone-profile-header">
+                <div class="phone-profile-name">Boyina Sai Pranathi</div>
+                <div class="phone-profile-title">UI/UX & Product Designer</div>
+            </div>
+
+            <!-- Contact action cards -->
+            <div class="phone-cards-container">
+                <!-- Card 1: Email -->
+                <a class="phone-action-card" href="mailto:boyinasaipranathi@gmail.com" onclick="showToast('Opening your email app…')">
+                    <div class="phone-card-icon">
+                        <svg class="ui-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z M3 7l9 6 9-6"></path></svg>
+                    </div>
+                    <div class="phone-card-content">
+                        <div class="phone-card-title">Email</div>
+                        <div class="phone-card-sub">boyinasaipranathi@gmail.com</div>
+                    </div>
+                    <span class="phone-card-dot"></span>
+                </a>
+
+                <!-- Card 2: LinkedIn -->
+                <a class="phone-action-card" href="https://www.linkedin.com/in/sai-pranathi-boyina-193ba723b/" target="_blank" rel="noopener" onclick="showToast('Opening LinkedIn…')">
+                    <div class="phone-card-icon">
+                        <svg class="ui-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z M7 10v7 M7 7h.01 M11 17v-7 M11 13a3 3 0 0 1 6 0v4"></path></svg>
+                    </div>
+                    <div class="phone-card-content">
+                        <div class="phone-card-title">LinkedIn</div>
+                        <div class="phone-card-sub">sai-pranathi-boyina</div>
+                    </div>
+                    <span class="phone-card-dot"></span>
+                </a>
+
+                <!-- Card 3: CV.pdf (Highlighted Pill in Theme Sage Green) -->
+                <a class="phone-action-card phone-cv-card" href="Boyina_Sai_Pranathi_CV.pdf" download="Boyina_Sai_Pranathi_CV.pdf" onclick="showToast('Downloading resume…')">
+                    <div class="phone-card-icon cv-icon">
+                        <svg class="ui-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z M14 3v6h6 M8 13h8 M8 17h6"></path></svg>
+                    </div>
+                    <div class="phone-card-content">
+                        <div class="phone-card-title">Resume</div>
+                        <div class="phone-card-sub">Download PDF</div>
+                    </div>
+                    <div class="phone-cv-download-btn">
+                        <svg class="ui-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12 M7 10l5 5 5-5 M4 16v4h16v-4"></path></svg>
+                    </div>
+                </a>
+                <a class="phone-action-card" href="https://www.behance.net/saipraboyina2" target="_blank" rel="noopener noreferrer">
+                    <div class="phone-card-icon">
+                        <svg class="ui-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h5a3 3 0 0 1 0 6H3V6Z M3 12h5a3 3 0 0 1 0 6H3v-6 M16 6h4 M14 14h8a4 4 0 0 0-8 0v1a4 4 0 0 0 7 2"></path></svg>
+                    </div>
+                    <div class="phone-card-content">
+                        <div class="phone-card-title">Behance</div>
+                        <div class="phone-card-sub">Explore my design work</div>
+                    </div>
+                    <span class="phone-card-dot"></span>
+                </a>
+            </div>
+
+            <!-- Bottom Dock with 4 Circular Apps -->
+            <div class="phone-bottom-dock">
+                <a class="phone-dock-icon" href="mailto:boyinasaipranathi@gmail.com" title="Send an email" onclick="showToast('Contact: boyinasaipranathi@gmail.com')">
+                    <svg class="ui-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z M3 7l9 6 9-6"></path></svg>
+                </a>
+                <a class="phone-dock-icon" href="mailto:boyinasaipranathi@gmail.com" title="Write to me" onclick="showToast('Opening your email app…')">
+                    <svg class="ui-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-5 3V6a2 2 0 0 1 2-2Z M7 9h10 M7 13h6"></path></svg>
+                </a>
+                <a class="phone-dock-icon" href="https://www.linkedin.com/in/sai-pranathi-boyina-193ba723b/" target="_blank" rel="noopener" title="LinkedIn Profile" onclick="showToast('Opening LinkedIn...')">
+                    <svg class="ui-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z M7 10v7 M7 7h.01 M11 17v-7 M11 13a3 3 0 0 1 6 0v4"></path></svg>
+                </a>
+                <a class="phone-dock-icon" href="javascript:void(0)" title="Back to the room" onclick="goToSection(0)">
+                    <svg class="ui-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 10l9-7 9 7 M5 9v12h14V9 M9 21v-7h6v7"></path></svg>
+                </a>
+            </div>
+
+            <!-- Home indicator bar -->
+            <div class="phone-home-indicator"></div>
+        </div>
+    </div>
+
+    <a id="contact-connect" class="contact-connect btn-nav-cta" href="mailto:boyinasaipranathi@gmail.com" hidden>
+        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z M3 7l9 6 9-6"></path></svg>
+        <span>Let’s connect</span>
+    </a>
 
     <!-- In-Scene Interactive Hint -->
     <div class="interactive-scene-hint" id="scene-interaction-hint">
@@ -774,32 +2179,17 @@
         <span id="hint-text">Explore the room to discover my work</span>
     </div>
 
-    <nav id="monitor-controls" class="skills-controls" aria-label="Browse projects" hidden>
-        <div id="project-list" role="group" aria-label="Choose a project"></div>
-        <div id="project-nav" hidden>
-            <button type="button" onclick="showProject('')">All projects</button>
-            <button type="button" class="step" onclick="stepProject(-1)" aria-label="Previous page">‹</button>
-            <span id="project-page"></span>
-            <button type="button" class="step" id="project-next" onclick="stepProject(1)" aria-label="Next page">›</button>
-            <a id="project-link" class="primary" target="_blank" rel="noopener noreferrer"></a>
-        </div>
-        <p id="project-description" class="badge-sr-only" aria-live="polite"></p>
+    <nav id="monitor-controls" class="skills-controls" aria-label="Explore more design work" hidden>
+        <a id="monitor-behance-link" href="https://www.behance.net/saipraboyina2" target="_blank" rel="noopener noreferrer">View all work on Behance <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6 M6 6h12v12"></path></svg></a>
     </nav>
-    <script src="vendor/three-r128.min.js"></script>
-    <script src="vendor/OrbitControls.js"></script>
-    <script src="vendor/GLTFLoader.js"></script>
-    <script src="vendor/tween-18.6.4.js"></script>
-    <script src="room-loader.js"></script>
-    <script src="room-life.js"></script>
     <script src="ui-icons.js?v=20261113-behance"></script>
-    <script src="experience-badge.js?v=20261223-work"></script>
+    <script src="experience-badge.js?v=20261223-smooth"></script>
     <script src="skills-screen.js?v=20261109-outline"></script>
-    <script src="project-screens.js"></script>
-    <script src="monitor-desktop.js?v=20261223-work"></script>
+    <script src="monitor-desktop.js?v=20261223-smooth"></script>
     <script src="room-accents.js?v=20261117-pear3"></script>
-    <script src="room-lighting.js?v=20261223-work"></script>
-    <script src="room-batching.js?v=20261223-work"></script>
-    <script src="room-performance.js?v=20261223-work"></script>
+    <script src="room-lighting.js?v=20261223-smooth"></script>
+    <script src="room-batching.js?v=20261223-smooth"></script>
+    <script src="room-performance.js?v=20261223-smooth"></script>
     <script>
         // ---------------- THREE.JS INITIALIZATION ----------------
         const container = document.getElementById('canvas-container');
@@ -974,7 +2364,7 @@
         const fillLight = new THREE.DirectionalLight(0xf4efe7, 0.85);
         fillLight.position.set(1.5, 6.5, -4.2);
         scene.add(fillLight);
-        let roomLighting = null, roomLife = null;
+        let roomLighting = null;
 
         let mixer;
         let activeActions = [];
@@ -1064,6 +2454,118 @@
         }
 
         // ---------------- 2. IN-MODEL 27" MONITOR CANVAS TEXTURE (PROJECTS CAROUSEL - LARGE & VISIBLE) ----------------
+        const projectsData = [
+            {
+                id: 'mental-health',
+                badge: 'SELECTED PROJECT · 01 OF 06',
+                title: 'Mood & Mind Insights',
+                subtitle: 'Android Dashboard · UI Design',
+                desc: 'A self-insight dashboard for logical and creative daily patterns, with two switchable feeds and a calm, consistent chart language.',
+                tools: ['Figma'],
+                highlights: ['Logical & creative feeds', '11 cards · 6 chart types', 'Mood: expression, colour & label'],
+                link: 'https://www.behance.net/gallery/258423315/Mood-Mind-Insights-Dashboard-Mobile-UI-Design',
+                displayUrl: 'behance.net/gallery/258423315',
+                ctaText: 'View Behance Case Study ↗',
+                color: '#244735'
+            },
+            {
+                id: 'campus-connect',
+                badge: 'SELECTED PROJECT · 02 OF 06',
+                title: 'Campus Connect',
+                subtitle: 'College Management · UI/UX Design',
+                desc: 'College information was scattered across notices, PDFs and chats. Campus Connect brings fees, syllabus, results and previous papers into one mobile experience.',
+                tools: ['Figma'],
+                highlights: ['Fees, syllabus, results & papers', '4W+H, journeys & user flows', 'Design system & interface states'],
+                link: 'https://www.behance.net/gallery/257994833/Campus-Connect-College-Management-App-UIUX',
+                displayUrl: 'behance.net/gallery/257994833',
+                ctaText: 'View Behance Case Study ↗',
+                color: '#244735'
+            },
+            {
+                id: 'cms-websites',
+                badge: 'SELECTED PROJECT · 03 OF 06',
+                title: 'CMS Websites',
+                subtitle: 'VibrantVista 2k24 (Fest) · Ditya Jewellery',
+                desc: 'Designed and developed CMS websites for different use cases, including a college cultural fest website and a jewellery website, focusing on clear content presentation, visual design, and easy content management.',
+                tools: ['WordPress', 'Figma'],
+                highlights: ['Content Presentation', 'Visual Design', 'Content Management'],
+                link: 'https://brau-vibrantvista2k24.42web.io',
+                displayUrl: 'brau-vibrantvista2k24.42web.io',
+                ctaText: 'Visit Live Website ↗',
+                color: '#244735'
+            },
+            {
+                id: 'ultramind',
+                badge: 'SELECTED PROJECT · 04 OF 06',
+                title: 'UltraMind Corporate Platform',
+                subtitle: 'Enterprise AI Platform & Official Website',
+                desc: 'Designed the official website and iOS mobile application for UltraMind, establishing end-to-end design systems, product architecture, and AI model workflows.',
+                tools: ['Figma', 'Prototyping', 'Design Systems'],
+                highlights: ['Brand Identity', 'Enterprise AI Flows', 'iOS App Design'],
+                link: 'https://ultramind.life',
+                displayUrl: 'https://ultramind.life',
+                ctaText: 'Visit Live Website ↗',
+                color: '#244735'
+            },
+            {
+                id: 'svelty-website',
+                badge: 'SELECTED PROJECT · 05 OF 06',
+                title: 'Svelty Website',
+                subtitle: 'Agency Website · Marketing & Conversions',
+                desc: "Designed and developed the Svelty Marketing Agency website to capture users' attention and encourage more conversions.",
+                tools: ['Figma', 'Claude Design'],
+                highlights: ['Attention Capture', 'Conversion Focus', 'Website Design'],
+                link: 'https://svelty.in',
+                displayUrl: 'https://svelty.in',
+                ctaText: 'Visit Live Website ↗',
+                color: '#244735'
+            },
+            {
+                id: 'svelty-crm',
+                badge: 'SELECTED PROJECT · 06 OF 06',
+                title: 'Svelty CRM',
+                subtitle: 'CRM Platform · Workflow Management',
+                desc: "Designed and developed Svelty's CRM platform to manage roles, responsibilities, tasks, and workflows.",
+                tools: ['Figma', 'Claude Design'],
+                highlights: ['Role Management', 'Task Tracking', 'Workflows'],
+                link: 'https://crm.svelty.in',
+                displayUrl: 'crm.svelty.in',
+                ctaText: 'Open CRM Platform ↗',
+                color: '#244735'
+            }
+        ];
+
+        let curProjectIdx = 0;
+
+        const monitorImages = {
+            'ultramind': new Image(),
+            'svelty-website': new Image(),
+            'svelty-crm': new Image(),
+            'campus-connect': new Image(),
+            'mental-health': new Image(),
+            'vibrantvista': new Image(),
+            'dityajewellery': new Image()
+        };
+        monitorImages['ultramind'].src = 'ultramind_website_preview.webp';
+        monitorImages['svelty-website'].src = 'svelty_home_screen.webp';
+        monitorImages['svelty-crm'].src = 'svelty_crm_preview.webp';
+        monitorImages['mental-health'].src = 'mental_health_behance_cover.webp';
+        monitorImages['campus-connect'].src = 'campus_connect_behance_cover.webp';
+        monitorImages['vibrantvista'].src = 'vibrantvista_preview.webp';
+        monitorImages['dityajewellery'].src = 'dityajewellery_preview.webp';
+
+        // Previews arriving together share one repaint.
+        let monitorRepaint=0;
+        function queueMonitorRepaint() {
+            if (!monitorCtx || monitorRepaint) return;
+            monitorRepaint=setTimeout(()=>{monitorRepaint=0;drawMonitorScreen();},120);
+        }
+        Object.values(monitorImages).forEach(img => { img.onload = queueMonitorRepaint; });
+
+        const monitorWallpaper = new Image();
+        monitorWallpaper.onload = queueMonitorRepaint;
+        monitorWallpaper.src = 'desktop-reference.jpg';
+
         function initMonitorCanvas() {
             monitorCanvas = document.createElement('canvas');
             monitorCanvas.width = 1920*monitorScale;
@@ -1107,6 +2609,376 @@
             }
             drawPortfolioText(ctx, line, x, curY);
             return curY + lineHeight;
+        }
+
+        const projectPreviewLayout = {x:32, y:94, width:1108, height:817, barHeight:56};
+        let projectActionLayout = [];
+        function projectActionAt(x, y) {
+            return projectActionLayout.find(action => x >= action.x && x <= action.x + action.w && y >= action.y && y <= action.y + action.h);
+        }
+        function drawProjectActions(ctx, project) {
+            const actions = project.id === 'cms-websites' ? [
+                {label:'1 VibrantVista ↗', url:'https://brau-vibrantvista2k24.42web.io/'},
+                {label:'2 Ditya Jewellery ↗', url:'https://dityajewellery.great-site.net/'}
+            ] : project.link ? [{label:project.ctaText || 'Visit Live Website ↗',url:project.link}] : [];
+            actions.push({label:'← Back to All Projects', back:true});
+            let x=32, y=930;
+            ctx.font='600 22px "Montserrat", sans-serif';
+            actions.forEach(action => {
+                const w=Math.ceil(ctx.measureText(action.label).width)+48, h=54;
+                if (x+w>1140) { x=32; y+=66; }
+                projectActionLayout.push({...action,x,y,w,h});
+                const gradient=ctx.createLinearGradient(x,y,x+w,y+h);
+                gradient.addColorStop(0,'#ff9ebb'); gradient.addColorStop(1,'#f0a35e');
+                ctx.fillStyle=action.back ? 'rgba(255,255,255,.08)' : gradient;
+                ctx.beginPath(); ctx.roundRect(x,y,w,h,12); ctx.fill();
+                if (action.back) { ctx.strokeStyle='rgba(255,255,255,.15)';ctx.lineWidth=1.5;ctx.stroke(); }
+                ctx.fillStyle=action.back ? '#f0eaf6' : '#17121c';
+                ctx.textAlign='center';
+                drawPortfolioText(ctx,action.label,x+w/2,y+34);
+                x+=w+16;
+            });
+        }
+
+        function drawProjectCover(ctx, img, x, y, width, height) {
+            if (!img || !img.complete || !img.naturalWidth) return false;
+            const scale = Math.max(width / img.naturalWidth, height / img.naturalHeight);
+            const w = img.naturalWidth * scale, h = img.naturalHeight * scale;
+            ctx.save();
+            ctx.beginPath(); ctx.roundRect(x, y, width, height, 6); ctx.clip();
+            ctx.fillStyle = '#0a0a10'; ctx.fillRect(x, y, width, height);
+            ctx.drawImage(img, x + (width-w)/2, y + (height-h)/2, w, h);
+            ctx.restore();
+            return true;
+        }
+
+        function drawCoverImage(ctx, img, dx, dy, dw, dh, radius, anchorY) {
+            if (!img || !img.complete || img.naturalWidth === 0) return false;
+            radius = radius || 0;
+            anchorY = (anchorY !== undefined) ? anchorY : 0.5;
+            ctx.save();
+            if (radius > 0 || Array.isArray(radius)) {
+                ctx.beginPath();
+                ctx.roundRect(dx, dy, dw, dh, radius);
+                ctx.clip();
+            }
+            const imgW = img.naturalWidth;
+            const imgH = img.naturalHeight;
+            const scale = Math.max(dw / imgW, dh / imgH);
+            const renderW = imgW * scale;
+            const renderH = imgH * scale;
+            const renderX = dx + (dw - renderW) / 2;
+            const renderY = dy + (dh - renderH) * anchorY;
+            ctx.drawImage(img, renderX, renderY, renderW, renderH);
+            ctx.restore();
+            return true;
+        }
+
+        // Draw In-Scene 3D 27" Desktop Monitor OS
+        function drawProjectWorkspace() {
+            if (!monitorWorkspaceCtx) return;
+            const ctx = monitorWorkspaceCtx;
+            ctx.save();
+            ctx.setTransform(monitorScale, 0, 0, monitorScale, 0, 0);
+            const w = 1920;
+            const h = 1080;
+
+            // Deep Desktop Background with Subtle Gradient Glow
+            const bgGrad = ctx.createLinearGradient(0, 0, w, h);
+            bgGrad.addColorStop(0, '#111119');
+            bgGrad.addColorStop(0.5, '#171624');
+            bgGrad.addColorStop(1, '#0c0c14');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, w, h);
+
+            // Ambient glow
+            const radGlow = ctx.createRadialGradient(w * 0.85, h * 0.1, 50, w * 0.85, h * 0.1, 600);
+            radGlow.addColorStop(0, 'rgba(255, 158, 187, 0.14)');
+            radGlow.addColorStop(1, 'transparent');
+            ctx.fillStyle = radGlow;
+            ctx.fillRect(0, 0, w, h);
+
+            projectActionLayout = [];
+            drawProjectTabs(ctx);
+            // Keep the workspace below the measured navigation, including wrapped rows.
+            ctx.save();
+            ctx.translate(0, projectTabLayout.contentTop);
+            ctx.scale(1, (1080-projectTabLayout.contentTop)/(1080-78));
+            ctx.translate(0, -78);
+
+            // IF activeProjectSlug is not empty: Draw Case Study View
+            if (activeProjectSlug !== '') {
+                const p = projectsData[curProjectIdx];
+
+                // Left Window (App / Live Website Preview)
+                ctx.fillStyle = '#161622';
+                ctx.beginPath(); ctx.roundRect(16, 78, 1140, 985, 12); ctx.fill();
+                ctx.strokeStyle = '#28283a'; ctx.lineWidth = 2; ctx.stroke();
+
+                // One Mac-style browser window: controls, address and live action.
+                const {x:mockX, y:mockY, width:mockW, height:mockH, barHeight} = projectPreviewLayout;
+                ctx.fillStyle = '#0a0a10';
+                ctx.beginPath(); ctx.roundRect(mockX, mockY, mockW, mockH, 10); ctx.fill();
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)'; ctx.stroke();
+
+                // Browser Bar
+                ctx.fillStyle = '#20202e';
+                ctx.beginPath(); ctx.roundRect(mockX, mockY, mockW, barHeight, [10, 10, 0, 0]); ctx.fill();
+                // Dots
+                ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(mockX + 22, mockY + 28, 6.5, 0, Math.PI*2); ctx.fill();
+                ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(mockX + 43, mockY + 28, 6.5, 0, Math.PI*2); ctx.fill();
+                ctx.fillStyle = '#10b981'; ctx.beginPath(); ctx.arc(mockX + 64, mockY + 28, 6.5, 0, Math.PI*2); ctx.fill();
+                projectActionLayout.push({back:true,x:mockX+10,y:mockY+16,w:24,h:24});
+                // URL Address Box / Path
+                const dispUrl = p.displayUrl || (p.link ? p.link.replace(/^https?:\/\//, '') : p.title);
+                const badgeText = p.ctaText || 'Open Live ↗';
+                ctx.font = '600 20px "Montserrat", sans-serif';
+                const bW = p.link ? Math.max(150, ctx.measureText(badgeText).width + 32) : 0;
+                const addrW = Math.min(mockW - bW - 138, 650);
+
+                ctx.fillStyle = '#0b0f19';
+                ctx.beginPath(); ctx.roundRect(mockX + 88, mockY + 11, addrW, 34, 7); ctx.fill();
+                ctx.fillStyle = '#8fd3c1';
+                ctx.font = '18px "Montserrat", sans-serif';
+                ctx.textAlign = 'left';
+                drawPortfolioText(ctx, '🔒 ' + dispUrl, mockX + 102, mockY + 34);
+
+                if (p.link) {
+                    // Open Live / View Prototype Badge
+                    ctx.fillStyle = '#f3b8bc';
+                    ctx.beginPath(); ctx.roundRect(mockX + mockW - bW - 16, mockY + 11, bW, 34, 7); ctx.fill();
+                    ctx.fillStyle = '#17121c';
+                    ctx.font = '600 20px "Montserrat", sans-serif';
+                    ctx.textAlign = 'center';
+                    drawPortfolioText(ctx, badgeText, mockX + mockW - 16 - bW / 2, mockY + 35);
+                    projectActionLayout.push({url:p.link, x:mockX+mockW-bW-16, y:mockY+11, w:bW, h:34});
+                }
+
+                // Preview Area Inside Browser Frame
+                const prevX = mockX, prevY = mockY + barHeight, prevW = mockW, prevH = mockH - barHeight;
+                if (p.id === 'ultramind') {
+                    drawCoverImage(ctx, monitorImages['ultramind'], prevX, prevY, prevW, prevH, [0, 0, 10, 10], 0.15);
+                } else if (p.id === 'svelty-website') {
+                    drawCoverImage(ctx, monitorImages['svelty-website'], prevX, prevY, prevW, prevH, [0, 0, 10, 10], 0.1);
+                } else if (p.id === 'svelty-crm') {
+                    drawCoverImage(ctx, monitorImages['svelty-crm'], prevX, prevY, prevW, prevH, [0, 0, 10, 10], 0.05);
+                } else if (p.id === 'campus-connect' || p.id === 'mental-health') {
+                    drawProjectCover(ctx, monitorImages[p.id], prevX, prevY, prevW, prevH);
+                } else if (p.id === 'cms-websites') {
+                    // Dual CMS Websites with Clean Landscape Proportions
+                    const cardH = (prevH - 12) / 2;
+                    // Site 1: VibrantVista Cultural Fest (Top)
+                    ctx.fillStyle = '#1e1026';
+                    ctx.beginPath(); ctx.roundRect(prevX, prevY, prevW, cardH, 8); ctx.fill();
+                    ctx.strokeStyle = '#3d2354'; ctx.stroke();
+                    ctx.fillStyle = '#261436';
+                    ctx.beginPath(); ctx.roundRect(prevX, prevY, prevW, 32, [8, 8, 0, 0]); ctx.fill();
+                    ctx.fillStyle = '#ff9ebb'; ctx.font = 'bold 18px "Montserrat", sans-serif'; ctx.textAlign = 'left';
+                    drawPortfolioText(ctx, '🔒 brau-vibrantvista2k24.42web.io  ·  Dr. B.R. Ambedkar Univ Cultural Fest', prevX + 16, prevY + 21);
+
+                    const imgVv = monitorImages['vibrantvista'];
+                    if (imgVv && imgVv.complete && imgVv.naturalWidth > 0) {
+                        drawCoverImage(ctx, imgVv, prevX, prevY + 32, prevW, cardH - 32, [0, 0, 8, 8], 0);
+                    }
+
+                    // Site 2: Ditya Jewellery (Bottom)
+                    const site2Y = prevY + cardH + 12;
+                    ctx.fillStyle = '#0f1813';
+                    ctx.beginPath(); ctx.roundRect(prevX, site2Y, prevW, cardH, 8); ctx.fill();
+                    ctx.strokeStyle = '#233b2c'; ctx.stroke();
+                    ctx.fillStyle = '#17261d';
+                    ctx.beginPath(); ctx.roundRect(prevX, site2Y, prevW, 32, [8, 8, 0, 0]); ctx.fill();
+                    ctx.fillStyle = '#8fd3c1'; ctx.font = 'bold 18px "Montserrat", sans-serif';
+                    drawPortfolioText(ctx, '🔒 dityajewellery.great-site.net  ·  Royal Heritage Handcrafted Jewellery', prevX + 16, site2Y + 21);
+
+                    const imgDitya = monitorImages['dityajewellery'];
+                    if (imgDitya && imgDitya.complete && imgDitya.naturalWidth > 0) {
+                        drawCoverImage(ctx, imgDitya, prevX, site2Y + 32, prevW, cardH - 32, [0, 0, 8, 8], 0);
+                    }
+                } else {
+                    // Generic Mockup / Preview
+                    ctx.fillStyle = '#8fd3c1';
+                    ctx.font = 'bold 24px "Space Mono", monospace';
+                    ctx.textAlign = 'center';
+                    drawPortfolioText(ctx, p.title, prevX + prevW / 2, prevY + prevH / 2 - 20);
+                    ctx.fillStyle = '#bbb5c8';
+                    ctx.font = '16px "Montserrat", sans-serif';
+                    drawPortfolioText(ctx, p.subtitle, prevX + prevW / 2, prevY + prevH / 2 + 25);
+                }
+
+                // Bottom Action Buttons Row
+                drawProjectActions(ctx, p);
+
+                // Right Window (Details / Terminal)
+                ctx.fillStyle = '#0b0b12';
+                ctx.beginPath(); ctx.roundRect(1172, 78, 732, 985, 12); ctx.fill();
+                ctx.strokeStyle = '#28283a'; ctx.lineWidth = 2; ctx.stroke();
+                ctx.fillStyle = '#1e1e2d';
+                ctx.beginPath(); ctx.roundRect(1172, 78, 732, 48, [12, 12, 0, 0]); ctx.fill();
+                ctx.fillStyle = '#8fd3c1';
+                ctx.font = 'bold 18px "Space Mono", monospace';
+                ctx.textAlign = 'left';
+                drawPortfolioText(ctx, 'terminal · ~/projects/' + p.id, 1195, 109);
+
+                // Terminal Close Button
+                ctx.fillStyle = '#ff9ebb';
+                ctx.beginPath(); ctx.arc(1904 - 22, 102, 8, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#17121c';
+                ctx.font = 'bold 13px sans-serif';
+                ctx.textAlign = 'center';
+                drawPortfolioText(ctx, '×', 1904 - 22, 107);
+
+                // Larger type with wrapping and a fixed action area below the details.
+                let termY = 174;
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 38px "Montserrat", sans-serif';
+                termY = drawWrappedText(ctx, p.title, 1205, termY, 660, 46) + 8;
+                ctx.fillStyle = '#ffb1cb';
+                ctx.font = '600 25px "Montserrat", sans-serif';
+                termY = drawWrappedText(ctx, p.subtitle, 1205, termY, 660, 34) + 16;
+                ctx.strokeStyle = 'rgba(255,255,255,.18)';
+                ctx.beginPath(); ctx.moveTo(1205,termY); ctx.lineTo(1875,termY); ctx.stroke();
+                termY += 38;
+                ctx.fillStyle = '#ffb1cb';
+                ctx.font = 'bold 27px "Montserrat", sans-serif';
+                drawPortfolioText(ctx, p.id === 'mental-health' ? 'Project overview' : 'Why I built it', 1205, termY);
+                termY += 39;
+                ctx.fillStyle = '#f0eaf6';
+                ctx.font = '500 26px "Montserrat", sans-serif';
+                termY = drawWrappedText(ctx, p.desc, 1205, termY, 660, 37) + 20;
+                ctx.fillStyle = '#ffb1cb';
+                ctx.font = 'bold 27px "Montserrat", sans-serif';
+                drawPortfolioText(ctx, 'Key highlights', 1205, termY);
+                termY += 38;
+                p.highlights.forEach(highlight => {
+                    ctx.fillStyle = '#f0a35e';
+                    drawPortfolioText(ctx, '•', 1210, termY);
+                    ctx.fillStyle = '#f2edf7';
+                    ctx.font = '500 25px "Montserrat", sans-serif';
+                    termY = drawWrappedText(ctx, highlight, 1238, termY, 627, 35);
+                });
+                termY += 20;
+                ctx.fillStyle = '#a7e4d4';
+                ctx.font = '600 23px "Montserrat", sans-serif';
+                drawWrappedText(ctx, 'Tools: ' + p.tools.join(' · '), 1205, termY, 660, 32);
+                if (p.link) {
+                    ctx.fillStyle = 'rgba(240,163,94,.14)';
+                    ctx.beginPath(); ctx.roundRect(1205, 982, 660, 56, 10); ctx.fill();
+                    projectActionLayout.push({url:p.link,x:1205,y:982,w:660,h:56});
+                    ctx.strokeStyle = 'rgba(240,163,94,.45)'; ctx.stroke();
+                    ctx.fillStyle = '#ffc58e';
+                    ctx.font = '600 24px "Montserrat", sans-serif';
+                    drawPortfolioText(ctx, p.ctaText || 'View live project ↗', 1227, 1018);
+                }
+
+            } else {
+                // 0 ALL: Draw 6 Project Tiles with Real Previews
+                const tileW = (w - 32 - 16) / 3;
+                const tileH = (h - 78 - 24) / 2;
+                const tiles = [
+                    { x: 16, y: 78, id: 'mental-health', title: 'Mental Health App', pitch: 'Android Dashboard · UI Design', color: '#ff9ebb' },
+                    { x: 16 + tileW + 8, y: 78, id: 'campus-connect', title: 'Campus Connect', pitch: 'College Management · UI/UX Design', color: '#8fd3c1' },
+                    { x: 16 + (tileW + 8) * 2, y: 78, id: 'cms-websites', title: 'CMS Websites', pitch: 'VibrantVista Fest & Ditya Jewellery', color: '#f0a35e' },
+                    { x: 16, y: 78 + tileH + 8, id: 'svelty-crm', title: 'Svelty CRM', pitch: 'Agency Operations & Workflow SaaS', color: '#f0a35e' },
+                    { x: 16 + tileW + 8, y: 78 + tileH + 8, id: 'ultramind', title: 'Ultramind.life', pitch: 'Official Website · AI Systems', color: '#8fd3c1' },
+                    { x: 16 + (tileW + 8) * 2, y: 78 + tileH + 8, id: 'svelty-website', title: 'Svelty Website', pitch: 'Agency Website · Marketing & Conversions', color: '#ff9ebb' }
+                ];
+
+                tiles.forEach((t) => {
+                    // Tile Box
+                    ctx.fillStyle = '#161622';
+                    ctx.beginPath(); ctx.roundRect(t.x, t.y, tileW, tileH, 10); ctx.fill();
+                    ctx.strokeStyle = '#28283a'; ctx.lineWidth = 2; ctx.stroke();
+
+                    // Tile Title Bar
+                    ctx.fillStyle = '#1e1e2d';
+                    ctx.beginPath(); ctx.roundRect(t.x, t.y, tileW, 52, [10, 10, 0, 0]); ctx.fill();
+                    ctx.fillStyle = '#f0eaf6';
+                    ctx.font = 'bold 20px "Montserrat", sans-serif';
+                    ctx.textAlign = 'left';
+                    drawPortfolioText(ctx, t.title, t.x + 20, t.y + 34);
+
+                    // 3 dots
+                    ctx.fillStyle = '#3b3b50';
+                    ctx.beginPath(); ctx.arc(t.x + tileW - 45, t.y + 26, 4, 0, Math.PI * 2); ctx.fill();
+                    ctx.beginPath(); ctx.arc(t.x + tileW - 32, t.y + 26, 4, 0, Math.PI * 2); ctx.fill();
+                    ctx.beginPath(); ctx.arc(t.x + tileW - 19, t.y + 26, 4, 0, Math.PI * 2); ctx.fill();
+
+                    // Preview Body with Real Images
+                    const pX = t.x + 12, pY = t.y + 62, pW = tileW - 24, pH = tileH - 148;
+                    ctx.fillStyle = '#0a0a10';
+                    ctx.beginPath(); ctx.roundRect(pX, pY, pW, pH, 6); ctx.fill();
+
+                    let drawnImage = false;
+                    if (t.id === 'ultramind') {
+                        drawnImage = drawCoverImage(ctx, monitorImages['ultramind'], pX, pY, pW, pH, 6, 0.15);
+                    } else if (t.id === 'svelty-website') {
+                        drawnImage = drawCoverImage(ctx, monitorImages['svelty-website'], pX, pY, pW, pH, 6, 0.1);
+                    } else if (t.id === 'svelty-crm') {
+                        drawnImage = drawCoverImage(ctx, monitorImages['svelty-crm'], pX, pY, pW, pH, 6, 0.05);
+                    } else if (t.id === 'campus-connect' || t.id === 'mental-health') {
+                        drawnImage = drawProjectCover(ctx, monitorImages[t.id], pX, pY, pW, pH);
+                    } else if (t.id === 'cms-websites') {
+                            const cardH = (pH - 8) / 2;
+                            const imgVv = monitorImages['vibrantvista'];
+                            if (imgVv && imgVv.complete && imgVv.naturalWidth > 0) {
+                                drawCoverImage(ctx, imgVv, pX, pY, pW, cardH, [6, 6, 0, 0], 0);
+                                ctx.fillStyle = 'rgba(18, 12, 26, 0.9)';
+                                ctx.beginPath(); ctx.roundRect(pX + 8, pY + 8, 225, 30, 4); ctx.fill();
+                                ctx.fillStyle = '#ff9ebb';
+                                ctx.font = '600 17px "Montserrat", sans-serif';
+                                ctx.textAlign = 'left';
+                                drawPortfolioText(ctx, '1 VibrantVista 2k24', pX + 16, pY + 29);
+                            }
+                            const imgDitya = monitorImages['dityajewellery'];
+                            if (imgDitya && imgDitya.complete && imgDitya.naturalWidth > 0) {
+                                drawCoverImage(ctx, imgDitya, pX, pY + cardH + 8, pW, cardH, [0, 0, 6, 6], 0);
+                                ctx.fillStyle = 'rgba(12, 22, 16, 0.9)';
+                                ctx.beginPath(); ctx.roundRect(pX + 8, pY + cardH + 16, 215, 30, 4); ctx.fill();
+                                ctx.fillStyle = '#8fd3c1';
+                                ctx.font = '600 17px "Montserrat", sans-serif';
+                                ctx.textAlign = 'left';
+                                drawPortfolioText(ctx, '2 Ditya Jewellery', pX + 16, pY + cardH + 37);
+                            }
+                            drawnImage = true;
+                        }
+
+                        if (!drawnImage) {
+                            ctx.fillStyle = t.color;
+                            ctx.font = '600 22px "Montserrat", sans-serif';
+                            ctx.textAlign = 'center';
+                            drawPortfolioText(ctx, t.title, t.x + tileW / 2, t.y + tileH / 2 - 10);
+                        }
+
+                        // Readable, separate caption lines rather than tiny inline metadata.
+                        ctx.fillStyle = 'rgba(14, 14, 22, 0.95)';
+                        ctx.beginPath(); ctx.roundRect(t.x, t.y + tileH - 78, tileW, 78, [0, 0, 10, 10]); ctx.fill();
+                        ctx.fillStyle = '#d8d3e1';
+                        ctx.font = '500 21px "Montserrat", sans-serif';
+                        ctx.textAlign = 'left';
+                        drawWrappedText(ctx, t.pitch, t.x + 20, t.y + tileH - 46, tileW - 40, 29);
+                });
+            }
+
+            ctx.restore();
+            ctx.restore();
+            if (monitorTexture) monitorTexture.needsUpdate = true;
+            return;
+        }
+
+        function nextProject() {
+            curProjectIdx = (curProjectIdx + 1) % projectsData.length;
+            activeProjectSlug = projectsData[curProjectIdx].id;
+            drawMonitorScreen();
+            showToast('Project: ' + projectsData[curProjectIdx].title);
+        }
+
+        function prevProject() {
+            curProjectIdx = (curProjectIdx - 1 + projectsData.length) % projectsData.length;
+            activeProjectSlug = projectsData[curProjectIdx].id;
+            drawMonitorScreen();
+            showToast('Project: ' + projectsData[curProjectIdx].title);
         }
 
         // ---------------- 3. IN-MODEL PHONE SCREEN (CONTACT - PORTRAIT) ----------------
@@ -1255,9 +3127,9 @@
         }
 
         // ---------------- LOAD GLTF OFFICE MODEL ----------------
-        loadRoomModel(portion => {
-            document.getElementById('loader-lit').style.clipPath = `inset(${100 - portion * 88}% 0 0 0)`;
-        }).then(
+        const loader = new THREE.GLTFLoader();
+        loader.load(
+            './home_office.glb',
             (gltf) => {
                 officeModel = gltf.scene;
                 scene.add(officeModel);
@@ -1580,8 +3452,6 @@
                     }
                 });
 
-                roomLife = createRoomLife({ THREE, scene, findNode, camera: parallaxCamera, reduced: cursorReducedMotion,
-                    atHome: () => currentSection === 0 });
                 // Dismiss loading screen seamlessly
                 const loaderEl = document.getElementById('loader');
                 if (loaderEl) {
@@ -1592,36 +3462,47 @@
                 // ---------------- CINEMATIC OPENING CAMERA TRANSITION ----------------
                 // Starts immediately from the high 3/4 isometric room view [7.8, 5.3, -4.5] (first frame)
                 // and glides with zero delay to the ending pose [8.60, 2.35, -0.25] (fov 46.0)
+                const duration = 2400;
                 const home = sectionPose(0);
-                // A link to a section, or reduced motion, goes straight there.
-                const route = window.readPortfolioRoute();
-                if (route.section !== 0 || cursorReducedMotion.matches) {
-                    camera.position.fromArray(home.cameraPos);
-                    controls.target.fromArray(home.cameraTarget);
-                    camera.fov = responsiveFov(46.0);
-                    camera.updateProjectionMatrix();
-                    finishIntro();
-                    if (route.section !== 0) window.applyPortfolioRoute(true);
-                    return;
-                }
-                roomLighting?.powerOn();
-                const duration = 3000, ease = TWEEN.Easing.Cubic.InOut;
-                const [px, py, pz] = home.cameraPos, [tx, ty, tz] = home.cameraTarget;
-                // Held with the section flights, so any navigation can take over midway.
-                sectionCameraTweens = [
-                    new TWEEN.Tween(camera.position).to({ x: px, y: py, z: pz }, duration).easing(ease).start(),
-                    new TWEEN.Tween(controls.target).to({ x: tx, y: ty, z: tz }, duration).easing(ease).start(),
-                    new TWEEN.Tween(camera).to({ fov: responsiveFov(46.0) }, duration).easing(ease)
-                        .onUpdate(() => camera.updateProjectionMatrix())
-                        .onComplete(() => { sectionCameraTweens = []; controls.enabled = true; finishIntro(); })
-                        .start()
-                ];
+
+                new TWEEN.Tween(camera.position)
+                    .to({ x: home.cameraPos[0], y: home.cameraPos[1], z: home.cameraPos[2] }, duration)
+                    .easing(TWEEN.Easing.Cubic.InOut)
+                    .start();
+                new TWEEN.Tween(controls.target)
+                    .to({ x: home.cameraTarget[0], y: home.cameraTarget[1], z: home.cameraTarget[2] }, duration)
+                    .easing(TWEEN.Easing.Cubic.InOut)
+                    .onComplete(() => {
+                        controls.enabled = true;
+                        controls.update();
+                    })
+                    .start();
+                new TWEEN.Tween(camera)
+                    .to({ fov: responsiveFov(46.0) }, duration)
+                    .easing(TWEEN.Easing.Cubic.InOut)
+                    .onUpdate(() => camera.updateProjectionMatrix())
+                    .onComplete(() => {
+                        // Reveal hero text ONLY upon landing on the ending pose (Hero Section)
+                        roomTouchpointsReady = true;
+                        showHeroTextWithTransition();
+                        initDeskEventListeners();
+                        const urlParams = new URLSearchParams(window.location.search);
+                        const initSec = parseInt(urlParams.get('sec') || '0', 10);
+                        if (!isNaN(initSec) && initSec > 0 && initSec < sectionsData.length) {
+                            goToSection(initSec);
+                        }
+                    })
+                    .start();
+            },
+            (xhr) => {
+                // Progress
+            },
+            (error) => {
+                console.error("Error loading GLTF model:", error);
+                const loaderEl = document.getElementById('loader');
+                if (loaderEl) loaderEl.innerText = "Error loading 3D scene.";
             }
-        ).catch(error => {
-            console.error('Error loading the room:', error);
-            document.getElementById('loader').classList.add('failed');
-            document.getElementById('loader-text').textContent = 'The 3D room could not load.';
-        });
+        );
 
         const roomTouchpoints = [];
         let roomTouchpointsReady = false;
@@ -1641,7 +3522,7 @@
             definitions.forEach(definition => {
                 if (!definition.anchor) return;
                 const button = document.createElement('button');
-                button.type = 'button'; button.className = 'room-touchpoint'; button.dataset.section = definition.section;
+                button.type = 'button'; button.className = 'room-touchpoint';
                 button.setAttribute('aria-label', `${definition.object}: explore ${definition.label.toLowerCase()}`);
                 const dot = document.createElement('span'); dot.className = 'touchpoint-dot'; dot.setAttribute('aria-hidden','true');
                 const label = document.createElement('span'); label.className = 'touchpoint-label'; label.textContent = definition.label;
@@ -1669,20 +3550,6 @@
                 marker.button.style.left = `${x}px`;
                 marker.button.style.top = `${y}px`;
             });
-        }
-
-        // The desk lamp and the pear night light work as light switches.
-        function roomLampAtPointer() {
-            const hit = raycaster.intersectObjects([officeModel, roomLighting?.group].filter(Boolean), true)
-                .find(({object}) => { for (let node = object; node; node = node.parent) if (!node.visible) return false; return !object.isSprite; });
-            for (let node = hit?.object; node; node = node.parent) if (/desk.?lamp|pear mini/i.test(node.name)) return true;
-            return false;
-        }
-
-        function roomGirlAtPointer() {
-            const hit = raycaster.intersectObject(officeModel, true)
-                .find(({object}) => { for (let node = object; node; node = node.parent) if (!node.visible) return false; return true; });
-            return !!hit && !!roomLife?.owns(hit.object);
         }
 
         function roomSectionAtPointer() {
@@ -1835,45 +3702,146 @@
         }
 
         // ---------------- HERO TEXT ENTRANCE & TYPING TRANSITION ----------------
-        let heroTyping = null;
+        let hasIntroHeroPlayed = false;
+
         function showHeroTextWithTransition() {
             const heroPanel = document.getElementById('hero-panel');
-            const typed = heroPanel.querySelector('.typed-text'), title = 'UI/UX & Product Designer';
-            const first = heroTyping === null && !cursorReducedMotion.matches;
-            clearInterval(heroTyping);
-            heroPanel.classList.add('active', 'shown');
-            heroPanel.classList.toggle('typing', first);
-            typed.textContent = first ? '' : title;
-            heroTyping = 0;
-            if (!first) return;
-            // The pitch and buttons arrive with the title, not after it.
-            let length = 0;
-            heroTyping = setInterval(() => {
-                typed.textContent = title.slice(0, ++length);
-                if (length < title.length) return;
-                clearInterval(heroTyping);
-                heroPanel.classList.remove('typing');
-            }, 34);
+            if (!heroPanel) return;
+
+            heroPanel.classList.add('active');
+
+            const kickerEl = heroPanel.querySelector('.hero-kicker');
+            const typedSpan = heroPanel.querySelector('.typed-text');
+            const cursorSpan = heroPanel.querySelector('.type-cursor');
+            const lineEl = heroPanel.querySelector('.hero-accent-line');
+            const descEl = heroPanel.querySelector('.hero-lead');
+            const actionsEl = heroPanel.querySelector('.hero-buttons');
+
+            const fullHeadingText = "UI/UX & Product Designer";
+
+            if (hasIntroHeroPlayed) {
+                if (typedSpan) typedSpan.textContent = fullHeadingText;
+                if (cursorSpan) cursorSpan.style.display = 'none';
+                if (kickerEl) { kickerEl.style.opacity = '1'; kickerEl.style.transform = 'translateY(0)'; }
+                if (lineEl) lineEl.style.width = '64px';
+                if (descEl) { descEl.style.opacity = '1'; descEl.style.transform = 'translateY(0)'; }
+                if (actionsEl) { actionsEl.style.opacity = '1'; actionsEl.style.transform = 'translateY(0) scale(1)'; }
+                return;
+            }
+            hasIntroHeroPlayed = true;
+
+            // 1. Kicker appears smoothly
+            setTimeout(() => {
+                if (kickerEl) {
+                    kickerEl.style.opacity = '1';
+                    kickerEl.style.transform = 'translateY(0)';
+                }
+            }, 100);
+
+            // 2. Heading typing effect starts cleanly
+            if (typedSpan) typedSpan.textContent = '';
+            let charIdx = 0;
+            const typeSpeed = 34; // ~34ms per char = ~800ms total
+            setTimeout(() => {
+                const interval = setInterval(() => {
+                    if (charIdx < fullHeadingText.length) {
+                        if (typedSpan) typedSpan.textContent += fullHeadingText.charAt(charIdx);
+                        charIdx++;
+                    } else {
+                        clearInterval(interval);
+
+                        // Cursor fade
+                        setTimeout(() => {
+                            if (cursorSpan) {
+                                cursorSpan.style.transition = 'opacity 0.4s ease';
+                                cursorSpan.style.opacity = '0';
+                            }
+                        }, 400);
+
+                        // 3. Accent Line expands
+                        setTimeout(() => {
+                            if (lineEl) lineEl.style.width = '64px';
+                        }, 100);
+
+                        // 4. Description fades & floats up
+                        setTimeout(() => {
+                            if (descEl) {
+                                descEl.style.opacity = '1';
+                                descEl.style.transform = 'translateY(0)';
+                            }
+                        }, 220);
+
+                        // 5. Buttons pop in
+                        setTimeout(() => {
+                            if (actionsEl) {
+                                actionsEl.style.opacity = '1';
+                                actionsEl.style.transform = 'translateY(0) scale(1)';
+                            }
+                        }, 360);
+                    }
+                }, typeSpeed);
+            }, 350);
         }
 
-        // The opening flight ends here, whether it lands or a visitor cuts it short.
-        function finishIntro() {
-            if (roomTouchpointsReady) return;
-            roomTouchpointsReady = true;
-            document.body.dataset.room = 'ready';
-            if (currentSection !== 0) return;
-            showHeroTextWithTransition();
-            setTimeout(() => { if (currentSection === 0) roomLife?.welcome(); }, 700);
-        }
-
+        
         // ---------------- PROJECTS MONITOR DESK (RAO MUHAMMAD HAMZA DESKTOP INTERACTION) ----------------
+        let activeProjectSlug = '';
+
+        
+        function switchCmsTab(which) {
+            const tabVv = document.getElementById('cms-tab-vv');
+            const tabDitya = document.getElementById('cms-tab-ditya');
+            const ifrVv = document.getElementById('iframe-vv');
+            const ifrDitya = document.getElementById('iframe-ditya');
+            const urlVv = document.getElementById('cms-url-vv');
+            const urlDitya = document.getElementById('cms-url-ditya');
+            const linkVv = document.getElementById('cms-link-vv');
+            const linkDitya = document.getElementById('cms-link-ditya');
+
+            if (which === 'vv') {
+                if (tabVv) { tabVv.style.background = '#ff9ebb'; tabVv.style.color = '#17121c'; tabVv.style.fontWeight = 'bold'; }
+                if (tabDitya) { tabDitya.style.background = 'rgba(255,255,255,0.08)'; tabDitya.style.color = '#cbd5e1'; tabDitya.style.fontWeight = 'normal'; }
+                if (ifrVv) ifrVv.style.display = 'block';
+                if (ifrDitya) ifrDitya.style.display = 'none';
+                if (urlVv) urlVv.style.display = 'block';
+                if (urlDitya) urlDitya.style.display = 'none';
+                if (linkVv) linkVv.style.display = 'block';
+                if (linkDitya) linkDitya.style.display = 'none';
+            } else {
+                if (tabVv) { tabVv.style.background = 'rgba(255,255,255,0.08)'; tabVv.style.color = '#cbd5e1'; tabVv.style.fontWeight = 'normal'; }
+                if (tabDitya) { tabDitya.style.background = '#8fd3c1'; tabDitya.style.color = '#17121c'; tabDitya.style.fontWeight = 'bold'; }
+                if (ifrVv) ifrVv.style.display = 'none';
+                if (ifrDitya) ifrDitya.style.display = 'block';
+                if (urlVv) urlVv.style.display = 'none';
+                if (urlDitya) urlDitya.style.display = 'block';
+                if (linkVv) linkVv.style.display = 'none';
+                if (linkDitya) linkDitya.style.display = 'block';
+            }
+        }
+
+        function showProject(slug) {
+            activeProjectSlug = slug;
+            const pIdx = projectsData.findIndex(p => p.id === slug);
+            if (pIdx !== -1) {
+                curProjectIdx = pIdx;
+                if (!compactViewport.matches) showToast('Project: ' + projectsData[pIdx].title);
+            } else if (slug === '' && !compactViewport.matches) {
+                showToast('Explore all projects');
+            }
+            drawMonitorScreen();
+            updateLiveIframeContent(slug);
+            window.syncMobilePortfolio?.();
+        }
+
+        const liveProjectUrls = { ultramind: 'https://ultramind.life' };
         const livePreviewState = { key: '' };
         function updateLiveIframeContent() {
             const el = document.getElementById('live-monitor-preview');
             const visible = !compactViewport.matches && currentSection === 3 && monitorApp.progress >= .999 && !monitorApp.tween;
-            const slug = activeProjectSlug;
-            const url = visible && activeProject()?.pages[activeProjectPage].live;
-            const key = url ? slug : '';
+            const overview = activeProjectSlug === '';
+            const slug = overview ? 'ultramind' : activeProjectSlug;
+            const url = visible && liveProjectUrls[slug];
+            const key = url ? (overview ? 'grid:' : 'detail:') + slug : '';
             if (livePreviewState.key === key) return;
             livePreviewState.key = key;
             el.replaceChildren(); el.style.display = 'none';
@@ -1882,14 +3850,10 @@
             frame.title = projectsData.find(project => project.id === slug).title + ' — live website';
             frame.referrerPolicy = 'strict-origin-when-cross-origin';
             frame.allow = 'fullscreen';
-            // The still behind it stays visible until the live site has really arrived.
-            frame.style.opacity = '0';
-            frame.addEventListener('load', () => { if (frame.src) frame.style.opacity = '1'; });
-            fetch(url, { mode: 'no-cors' }).then(() => {
-                if (livePreviewState.key !== key) return;
-                el.replaceChildren(frame);
-                frame.src = url;
-            }, () => {});
+            frame.tabIndex = overview ? -1 : 0;
+            if (overview) frame.setAttribute('aria-hidden', 'true');
+            frame.src = url;
+            el.replaceChildren(frame);
         }
 
         function updateLiveMonitorPreviewPosition() {
@@ -1900,12 +3864,14 @@
                 el.style.display = 'none';
                 return;
             }
-            if (!el.childElementCount) { el.style.display = 'none'; return; }
+            const overview = activeProjectSlug === '';
+            const bodyY = y => projectTabLayout.contentTop + (y-78) * (1080-projectTabLayout.contentTop)/(1080-78);
             // Match the four corners of the actual preview on the mirrored monitor texture.
-            const {x,y,width,height} = projectLiveBox;
-            const corners = [[x,y],[x+width,y],[x+width,y+height],[x,y+height]];
+            const {x,y,width:previewWidth,height:previewHeight,barHeight} = projectPreviewLayout;
+            const corners = overview ? [[660,637],[1260,637],[1260,978],[660,978]]
+                : [[x,y+barHeight],[x+previewWidth,y+barHeight],[x+previewWidth,y+previewHeight],[x,y+previewHeight]];
             const points = corners.map(([x,y]) => {
-                const point = new THREE.Vector3((.5-x/1920)*1.605, (.5-y/1080)*.960, 0);
+                const point = new THREE.Vector3((.5-x/1920)*1.605, (.5-bodyY(y)/1080)*.960, 0);
                 monitorScreenMesh.localToWorld(point); point.project(parallaxCamera);
                 return {x:(point.x+1)*window.innerWidth/2, y:(1-point.y)*window.innerHeight/2};
             });
@@ -1915,11 +3881,32 @@
             const det=dx1*dy2-dx2*dy1;
             if (Math.abs(det)<.001) { el.style.display='none'; return; }
             const g=(dx3*dy2-dx2*dy3)/det, h=(dx1*dy3-dx3*dy1)/det;
+            const width=previewWidth, height=overview ? previewWidth*341/600 : previewHeight-barHeight;
             const matrix=[(p1.x-p0.x+g*p1.x)/width,(p1.y-p0.y+g*p1.y)/width,0,g/width,
                 (p3.x-p0.x+h*p3.x)/height,(p3.y-p0.y+h*p3.y)/height,0,h/height,
                 0,0,1,0,p0.x,p0.y,0,1];
             Object.assign(el.style, {display:'block',left:'0',top:'0',width:width+'px',height:height+'px',
-                transformOrigin:'0 0',transform:'matrix3d('+matrix.join(',')+')',opacity:'1',pointerEvents:'auto'});
+                transformOrigin:'0 0',transform:'matrix3d('+matrix.join(',')+')',opacity:'1',pointerEvents:overview ? 'none' : 'auto'});
+        }
+
+        // Attach Event Listeners to Desk Surface Buttons
+        function initDeskEventListeners() {
+            const surface = document.getElementById('projects-monitor-surface');
+            if (!surface) return;
+
+            surface.querySelectorAll('[data-p]').forEach(el => {
+                el.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    showProject(el.getAttribute('data-p') || '');
+                });
+            });
+
+            surface.querySelectorAll('[data-back]').forEach(el => {
+                el.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    showProject('');
+                });
+            });
         }
 
         let educationRevealStartedAt = null;
@@ -1944,7 +3931,6 @@
             sectionCameraTweens=[];
             sectionCameraMoving=true;
             currentSection = index;
-            if (officeModel) finishIntro();
             // Every navigation path returns the phone face-down outside Contact.
             animatePhone(index === 5);
             screenInspection = index === 1 || index === 2 || index === 3 || index === 5;
@@ -1961,7 +3947,6 @@
                 drawMonitorScreen();
             }
             document.getElementById('monitor-controls').hidden = index !== 3;
-            if (index === 3) syncProjectControls();
 
             const data = sectionPose(index);
             if (index === 2) {
@@ -1979,23 +3964,22 @@
             animateCupboard(data.cupboardOpen);
             animateLaptop(index === 1);
 
-            const flight = cursorReducedMotion.matches ? 1 : 1100;
             // Keep only one section flight active, including rapid nav clicks.
             if (data.fov && Math.abs(camera.fov - data.fov) > 0.3) {
                 sectionCameraTweens.push(new TWEEN.Tween(camera)
-                    .to({ fov: data.fov }, flight)
+                    .to({ fov: data.fov }, 1100)
                     .easing(TWEEN.Easing.Cubic.Out)
                     .onUpdate(() => camera.updateProjectionMatrix())
                     .start());
             }
 
             sectionCameraTweens.push(new TWEEN.Tween(camera.position)
-                .to({ x: data.cameraPos[0], y: data.cameraPos[1], z: data.cameraPos[2] }, flight)
+                .to({ x: data.cameraPos[0], y: data.cameraPos[1], z: data.cameraPos[2] }, 1100)
                 .easing(TWEEN.Easing.Cubic.Out)
                 .start());
 
             sectionCameraTweens.push(new TWEEN.Tween(controls.target)
-                .to({ x: data.cameraTarget[0], y: data.cameraTarget[1], z: data.cameraTarget[2] }, flight)
+                .to({ x: data.cameraTarget[0], y: data.cameraTarget[1], z: data.cameraTarget[2] }, 1100)
                 .easing(TWEEN.Easing.Cubic.Out)
                 .onComplete(() => {
                     sectionCameraMoving=false;
@@ -2033,9 +4017,9 @@
 
             // Live iframe update on section change
             if (index === 3 && activeProjectSlug) {
-                updateLiveIframeContent();
+                updateLiveIframeContent(activeProjectSlug);
             } else {
-                updateLiveIframeContent();
+                updateLiveIframeContent('');
             }
             // Contact section is rendered entirely in 3D on the physical desk phone
 
@@ -2060,7 +4044,6 @@
                 if (targetSec === index) link.setAttribute('aria-current', 'page');
                 else link.removeAttribute('aria-current');
             });
-            window.syncPortfolioRoute?.();
             window.syncMobilePortfolio?.();
         }
 
@@ -2742,16 +4725,10 @@
                     e.preventDefault(); toggleFlipActiveBadge(); return;
                 }
             }
-            if (e.key.startsWith('Arrow') && e.target.closest?.('.skills-controls, #mobile-panel')) return;
             if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-                if (e.target.closest?.('input, textarea, select')) return;
-                if (scrollSectionOrder.indexOf(currentSection) < scrollSectionOrder.length - 1) goToSection(scrollSectionOrder[scrollSectionOrder.indexOf(currentSection) + 1]);
+                if (currentSection < sectionsData.length - 1) goToSection(currentSection + 1);
             } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-                if (currentSection > 0) goToSection(scrollSectionOrder[scrollSectionOrder.indexOf(currentSection) - 1]);
-            } else if (e.key === 'Escape' && currentSection !== 0) {
-                // Step out one level: project, then desk, then room.
-                if (currentSection === 3 && activeProjectSlug) showProject('');
-                else goToSection(0);
+                if (currentSection > 0) goToSection(currentSection - 1);
             }
         });
 
@@ -2799,7 +4776,7 @@
             if (officeModel) {
                 raycaster.setFromCamera(mouse, parallaxCamera);
                 if (currentSection === 0 && roomTouchpointsReady) {
-                    renderer.domElement.style.cursor = roomLampAtPointer() || roomGirlAtPointer() || roomSectionAtPointer() !== null ? 'pointer' : 'default';
+                    renderer.domElement.style.cursor = roomSectionAtPointer() !== null ? 'pointer' : 'default';
                     return;
                 }
 
@@ -2818,13 +4795,37 @@
                     if (hits.length > 0) {
                         const hit = hits[0];
                         const px = (1.0 - hit.uv.x) * 1920;
-                        const py = (1.0 - hit.uv.y) * 1080;
+                        let py = (1.0 - hit.uv.y) * 1080;
                         if (monitorApp.progress < 1 || monitorApp.tween) {
                             renderer.domElement.style.cursor = !monitorApp.tween && monitorDesktopTarget(px, py) ? 'pointer' : 'default';
                             return;
                         }
-                        renderer.domElement.style.cursor = projectHitAt(px, py) || (px >= 1828 && px <= 1892 && py >= 16 && py <= 80) ? 'pointer' : 'default';
-                        return;
+                        const tabHit = projectTabAt(px, py);
+                        let isClickable = !!tabHit || (px >= 1828 && px <= 1892 && py >= 16 && py <= 80);
+                        py = projectBodyY(py);
+                        if (isClickable) {
+                            renderer.domElement.style.cursor = 'pointer';
+                            return;
+                        }
+                        // 2. Overview grid tiles
+                        if (activeProjectSlug === '') {
+                            if ((py >= 78 && py <= 567) || (py >= 575 && py <= 1064)) {
+                                if (px >= 16 && px <= 1904) isClickable = true;
+                            }
+                        }
+                        // 3. Single project view buttons
+                        else {
+                            // Close buttons
+                            if (py >= 78 && py <= 122 && px >= 1860 && px <= 1910) {
+                                isClickable = true;
+                            }
+                            else if (projectActionAt(px, py)) isClickable = true;
+                        }
+
+                        if (isClickable) {
+                            renderer.domElement.style.cursor = 'pointer';
+                            return;
+                        }
                     }
                 }
                 if ((currentSection === 5 || currentSection === 0) && phoneAssembly) {
@@ -2875,11 +4876,6 @@
             raycaster.setFromCamera(mouse, parallaxCamera);
 
             if (currentSection === 0 && officeModel && roomTouchpointsReady) {
-                if (roomLampAtPointer()) {
-                    roomLighting.select(document.body.dataset.roomMode === 'night' ? 'day' : 'night', true);
-                    return;
-                }
-                if (roomGirlAtPointer()) { roomLife.greet(); return; }
                 const section = roomSectionAtPointer();
                 if (section !== null) goToSection(section);
                 return;
@@ -2920,7 +4916,7 @@
                 if (hits.length > 0) {
                     const hit = hits[0];
                     const px = (1.0 - hit.uv.x) * 1920;
-                    const py = (1.0 - hit.uv.y) * 1080;
+                    let py = (1.0 - hit.uv.y) * 1080;
 
                     if (monitorApp.tween) return;
                     if (monitorApp.progress < 1) {
@@ -2932,8 +4928,61 @@
                         return;
                     }
 
-                    projectHitAt(px, py)?.action();
-                    return;
+                    const tabHit = projectTabAt(px, py);
+                    if (tabHit) {
+                        showProject(tabHit.id);
+                        return;
+                    }
+                    py = projectBodyY(py);
+                    if (py < 0) return;
+
+                    // 2. Case Study View Active
+                    if (activeProjectSlug !== '') {
+                        // Right Window (Terminal) Close '×' Button
+                        if (px >= 1860 && px <= 1910 && py >= 78 && py <= 122) {
+                            showProject('');
+                            return;
+                        }
+
+                        const action = projectActionAt(px, py);
+                        if (action) {
+                            if (action.back) showProject('');
+                            else window.open(action.url, '_blank', 'noopener,noreferrer');
+                            return;
+                        }
+                    } else {
+                        // 3. Overview Grid (6 Tiles)
+                        // Tile 0: Mental Health App
+                        if (px >= 16 && px <= 640 && py >= 78 && py <= 567) {
+                            showProject('mental-health');
+                            return;
+                        }
+                        // Tile 1: Campus Connect
+                        if (px >= 648 && px <= 1272 && py >= 78 && py <= 567) {
+                            showProject('campus-connect');
+                            return;
+                        }
+                        // Tile 2: CMS Websites
+                        if (px >= 1280 && px <= 1904 && py >= 78 && py <= 567) {
+                            showProject('cms-websites');
+                            return;
+                        }
+                        // Tile 3: Svelty CRM
+                        if (px >= 16 && px <= 640 && py >= 575 && py <= 1064) {
+                            showProject('svelty-crm');
+                            return;
+                        }
+                        // Tile 4: Ultramind.life
+                        if (px >= 648 && px <= 1272 && py >= 575 && py <= 1064) {
+                            showProject('ultramind');
+                            return;
+                        }
+                        // Tile 5: Svelty Website
+                        if (px >= 1280 && px <= 1904 && py >= 575 && py <= 1064) {
+                            showProject('svelty-website');
+                            return;
+                        }
+                    }
                 }
             }
 
@@ -3120,8 +5169,6 @@
             if (mixer) {
                 mixer.update(delta);
             }
-            roomLife?.update(delta);
-            updateMonitorShowcase(now);
 
             controls.update();
             camera.updateMatrixWorld();
@@ -3132,7 +5179,6 @@
             if(overlayDue) {
                 updateLiveMonitorPreviewPosition();
                 updateRoomTouchpoints();
-                roomLife?.updateOverlay(parallaxCamera);
                 lastOverlayUpdate=elapsedTime;
             }
             const night=document.body.dataset.roomMode==='night';
@@ -3166,7 +5212,6 @@
             renderer.setPixelRatio(roomPixelRatio());
         });
     </script>
-    <script src="room-routes.js"></script>
-    <script src="mobile.js?v=20261223-work"></script>
+    <script src="mobile.js?v=20261223-smooth"></script>
 </body>
 </html>
