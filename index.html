@@ -3026,19 +3026,38 @@
         phoneWallpaper.onload = () => { if (phoneCtx) drawPhoneScreen(); };
         phoneWallpaper.src = 'ios27-lockscreen.jpg';
 
+        // Placed so the front petal crosses the foot of the clock, as on an iPhone.
+        const PHONE_WALLPAPER = {x:-36, y:-280, scale:.6};
         function drawPhoneWallpaper(ctx) {
             ctx.fillStyle='#151824';ctx.fillRect(0,0,720,1440);
             if (phoneWallpaper.complete && phoneWallpaper.naturalWidth) {
-                const scale=Math.max(720/phoneWallpaper.naturalWidth,1440/phoneWallpaper.naturalHeight);
-                const w=phoneWallpaper.naturalWidth*scale,h=phoneWallpaper.naturalHeight*scale;
-                ctx.drawImage(phoneWallpaper,(720-w)/2,(1440-h)/2,w,h);
+                const {x,y,scale}=PHONE_WALLPAPER;
+                ctx.drawImage(phoneWallpaper,x,y,phoneWallpaper.naturalWidth*scale,phoneWallpaper.naturalHeight*scale);
             }
+        }
+        // Top edge of that petal, traced in the wallpaper's own pixels.
+        const PHONE_PETAL = [[-10,1410],[6,1368],[18,1345],[36,1321],[60,1300],[86,1285],[126,1271],[166,1262],[206,1259],
+            [246,1259],[286,1261],[326,1265],[366,1271],[446,1287],[526,1307],[606,1330],[686,1355],[766,1379],[846,1399],
+            [926,1414],[966,1419],[1006,1422],[1046,1423],[1086,1420],[1126,1414],[1166,1403],[1206,1384],[1246,1354],
+            [1266,1331],[1286,1300],[1306,1254],[1315,1224],[1330,1160]];
+        function tracePhonePetal(ctx) {
+            const {x,y,scale}=PHONE_WALLPAPER;
+            const points=PHONE_PETAL.map(([px,py])=>[x+px*scale,y+(py-3)*scale]);
+            ctx.beginPath();ctx.moveTo(...points[0]);
+            for (let i=1;i<points.length-1;i++) {
+                const [ax,ay]=points[i],[bx,by]=points[i+1];
+                ctx.quadraticCurveTo(ax,ay,(ax+bx)/2,(ay+by)/2);
+            }
+            ctx.lineTo(...points[points.length-1]);
         }
         // The tall iOS lock-screen numerals, drawn as paths. Apple's font cannot be
         // redistributed, and paths look the same on every device.
         // Each digit is a centre line in a w × h box, stroked with an even weight.
         function traceClockDigit(ctx, digit, w, h, weight) {
-            const r = Math.min(w*.56, h*.2), k = .6, mid = h*.47, half = weight/2;
+            const r = w*.55, k = .58, half = weight/2;
+            // Fractions of the full digit height, for a stroke's outer top or bottom edge.
+            const full = h+weight, topEdge = f => full*f, bottomEdge = f => full*f-weight, cutAt = f => full*f-half;
+            const mid = full*.495-half;
             // Quarter turns with slightly squared shoulders, as in the iOS numerals.
             const up = (x0, x1, y) => { // vertical at x0, over the top at y, vertical at x1
                 const c = (x0+x1)/2, d = (x1-x0)/2;
@@ -3054,28 +3073,29 @@
                 ctx.moveTo(0,top+r); up(0,w,top); ctx.lineTo(w,bottom-r); down(w,0,bottom); ctx.closePath();
             };
             const six = () => {
-                ctx.moveTo(w,h*.27); ctx.lineTo(w,r); up(w,0,0);
-                ctx.lineTo(0,h-r); down(0,w,h); ctx.lineTo(w,h*.4+r); up(w,0,h*.4);
+                ctx.moveTo(w,cutAt(.29)); ctx.lineTo(w,r); up(w,0,0);
+                ctx.lineTo(0,h-r); down(0,w,h); ctx.lineTo(w,topEdge(.36)+r); up(w,0,topEdge(.36));
             };
             ctx.beginPath();
             switch (digit) {
                 case '0': loop(0,h); break;
-                case '1': ctx.moveTo(-half,h*.15); ctx.lineTo(w*.4,0); ctx.lineTo(w*.4,h+half); break;
+                case '1': ctx.moveTo(-half,full*.115); ctx.lineTo(w*.4,0); ctx.lineTo(w*.4,h+half); break;
                 case '2':
-                    ctx.moveTo(0,h*.27); ctx.lineTo(0,r); up(0,w,0); ctx.lineTo(w,h*.27);
+                    ctx.moveTo(0,cutAt(.3)); ctx.lineTo(0,r); up(0,w,0); ctx.lineTo(w,h*.27);
                     ctx.bezierCurveTo(w,h*.52,0,h*.62,0,h); ctx.lineTo(w+half,h); break;
                 case '3':
-                    ctx.moveTo(0,h*.27); ctx.lineTo(0,r); up(0,w,0); ctx.lineTo(w,mid-r);
-                    ctx.bezierCurveTo(w,mid-r*(1-k),w*.8,mid,w*.3,mid);
-                    ctx.moveTo(w*.3,mid);
-                    ctx.bezierCurveTo(w*.8,mid,w,mid+r*(1-k),w,mid+r);
-                    ctx.lineTo(w,h-r); down(w,0,h); ctx.lineTo(0,h*.75); break;
+                    ctx.moveTo(0,cutAt(.3)); ctx.lineTo(0,r); up(0,w,0); ctx.lineTo(w,mid-r);
+                    ctx.bezierCurveTo(w,mid-r*(1-k),w*.82,mid,w*.5,mid); ctx.lineTo(w*.12,mid);
+                    ctx.moveTo(w*.12,mid); ctx.lineTo(w*.5,mid);
+                    ctx.bezierCurveTo(w*.82,mid,w,mid+r*(1-k),w,mid+r);
+                    ctx.lineTo(w,h-r); down(w,0,h); ctx.lineTo(0,cutAt(.71)); break;
                 case '4':
-                    ctx.moveTo(w*.76,-h*.12); ctx.lineTo(0,h*.74); ctx.lineTo(w+half,h*.74);
-                    ctx.moveTo(w*.76,h*.42); ctx.lineTo(w*.76,h+half); break;
+                    ctx.moveTo(w*.7,-h*.12); ctx.lineTo(0,bottomEdge(.79)); ctx.lineTo(w+half,bottomEdge(.79));
+                    ctx.moveTo(w*.76,cutAt(.47)); ctx.lineTo(w*.76,h+half); break;
                 case '5':
-                    ctx.moveTo(w+half*.6,0); ctx.lineTo(0,0); ctx.lineTo(0,h*.39+r);
-                    up(0,w,h*.39); ctx.lineTo(w,h-r); down(w,0,h); ctx.lineTo(0,h*.75); break;
+                    ctx.moveTo(w+half*.5,0); ctx.lineTo(0,0); ctx.lineTo(0,cutAt(.58));
+                    ctx.moveTo(0,topEdge(.36)+r); up(0,w,topEdge(.36));
+                    ctx.lineTo(w,h-r); down(w,0,h); ctx.lineTo(0,cutAt(.71)); break;
                 case '6': six(); break;
                 case '7':
                     ctx.moveTo(-half,0); ctx.lineTo(w,0); ctx.lineTo(w,h*.1);
@@ -3088,36 +3108,41 @@
 
         const phoneClockLayers = [0,1].map(() => {
             const layer = document.createElement('canvas');
-            layer.width = 1440; layer.height = 760;
+            layer.width = 1440; layer.height = 1200;
             return layer;
         });
+        // Halving the wallpaper repeatedly and enlarging it again blurs it in every browser.
+        const phoneFrost = document.createElement('canvas');
+        phoneFrost.width = 360; phoneFrost.height = 720;
         function drawIOSLockClock(ctx, top, height, date = new Date()) {
             const chars = [...`${date.getHours()%12 || 12}:${String(date.getMinutes()).padStart(2,'0')}`];
-            const weight = height*.118, gap = height*.062, maxWidth = 604;
+            // Proportions measured from an iOS lock screen.
+            const weight = height*.098, dot = height*.116, gap = height*.041, maxWidth = 624;
             // Like iOS, keep the height and narrow the digits when there are four of them.
             const share = c => c === '1' ? .4 : 1; // centre-line width relative to a full digit
-            const fixed = chars.length*weight + (chars.length-1)*gap;
-            const units = chars.reduce((sum,c) => sum + (c === ':' ? 0 : share(c)), 0);
-            const w = Math.min(height*.325, (maxWidth-fixed)/units), h = height-weight;
-            const pad = 20;
+            const digits = chars.filter(c => c !== ':');
+            const fixed = digits.length*weight + dot + (chars.length-1)*gap;
+            const units = digits.reduce((sum,c) => sum+share(c), 0);
+            const w = Math.min(height*.23, (maxWidth-fixed)/units), h = height-weight;
 
             const [shape, rim] = phoneClockLayers.map(layer => layer.getContext('2d'));
-            shape.setTransform(1,0,0,1,0,0); shape.clearRect(0,0,1440,760);
+            shape.setTransform(1,0,0,1,0,0); shape.clearRect(0,0,1440,1200);
             shape.setTransform(2,0,0,2,0,0);
             shape.save();
-            shape.beginPath(); shape.rect(0,pad,720,height); shape.clip();
+            shape.beginPath(); shape.rect(0,top,720,height); shape.clip();
+            shape.fillStyle = shape.strokeStyle = '#fff';
             shape.lineWidth = weight; shape.lineCap = 'butt'; shape.lineJoin = 'miter';
             let x = 360-(fixed+units*w)/2;
             for (const c of chars) {
                 if (c === ':') {
                     shape.beginPath();
-                    for (const y of [.32,.7]) {
-                        shape.moveTo(x+weight,pad+height*y);
-                        shape.arc(x+weight/2,pad+height*y,weight/2,0,Math.PI*2);
+                    for (const y of [.295,.715]) {
+                        shape.moveTo(x+dot,top+height*y);
+                        shape.arc(x+dot/2,top+height*y,dot/2,0,Math.PI*2);
                     }
-                    shape.fill(); x += weight+gap; continue;
+                    shape.fill(); x += dot+gap; continue;
                 }
-                shape.save(); shape.translate(x+weight/2,pad+weight/2);
+                shape.save(); shape.translate(x+weight/2,top+weight/2);
                 traceClockDigit(shape,c,w,h,weight);
                 shape.restore();
                 x += w*share(c)+weight+gap;
@@ -3126,25 +3151,43 @@
 
             // Glass edge: the sliver of each shape left after subtracting a nudged copy.
             rim.globalCompositeOperation = 'source-over';
-            rim.clearRect(0,0,1440,760); rim.drawImage(shape.canvas,0,0);
-            rim.globalCompositeOperation = 'destination-out'; rim.drawImage(shape.canvas,3,4);
+            rim.clearRect(0,0,1440,1200); rim.drawImage(shape.canvas,0,0);
+            rim.globalCompositeOperation = 'destination-out'; rim.drawImage(shape.canvas,2,3);
             rim.globalCompositeOperation = 'source-in';
-            rim.fillStyle = 'rgba(255,255,255,.75)'; rim.fillRect(0,0,1440,760);
+            rim.fillStyle = 'rgba(255,255,255,.55)'; rim.fillRect(0,0,1440,1200);
 
+            // Frosted glass: the wallpaper blurred and brightened, under a pale veil.
+            const frost = phoneFrost.getContext('2d');
+            frost.setTransform(.5,0,0,.5,0,0);
+            frost.globalCompositeOperation = 'source-over'; drawPhoneWallpaper(frost);
+            frost.setTransform(1,0,0,1,0,0);
+            frost.globalCompositeOperation = 'copy';
+            let fw = 360, fh = 720;
+            for (let i=0;i<4;i++) { frost.drawImage(phoneFrost,0,0,fw,fh,0,0,fw/2,fh/2); fw /= 2; fh /= 2; }
+            frost.globalCompositeOperation = 'lighter';
+            frost.drawImage(phoneFrost,0,0); frost.drawImage(phoneFrost,0,0);
             shape.globalCompositeOperation = 'source-in';
-            const glass = shape.createLinearGradient(0,pad,140,pad+height);
-            glass.addColorStop(0,'rgba(244,246,255,.92)');
-            glass.addColorStop(.5,'rgba(205,213,243,.76)');
-            glass.addColorStop(1,'rgba(168,182,228,.62)');
-            shape.fillStyle = glass; shape.fillRect(0,0,720,380);
+            shape.imageSmoothingQuality = 'high';
+            shape.drawImage(phoneFrost,0,0,fw,fh,0,0,720,1440);
+            shape.globalCompositeOperation = 'source-atop';
+            const veil = shape.createLinearGradient(0,top,0,top+height);
+            veil.addColorStop(0,'rgba(226,230,255,.66)');
+            veil.addColorStop(1,'rgba(206,214,250,.54)');
+            shape.fillStyle = veil; shape.fillRect(0,0,720,600);
             shape.globalCompositeOperation = 'source-over';
 
-            for (const layer of phoneClockLayers) ctx.drawImage(layer,0,top-pad,720,380);
+            for (const layer of phoneClockLayers) ctx.drawImage(layer,0,0,720,600);
+
+            // Depth effect: put the front petal back on top of the digits.
+            ctx.save();
+            tracePhonePetal(ctx); ctx.lineTo(760,1440); ctx.lineTo(-40,1440); ctx.closePath(); ctx.clip();
+            drawPhoneWallpaper(ctx);
+            ctx.restore();
         }
 
         // Shared by the drawing below and the tap areas on the 3D phone.
-        const PHONE_CARD_HEIGHT = 128;
-        const PHONE_CARD_Y = {email:580, linkedin:722, resume:864, behance:1006};
+        const PHONE_CARD_HEIGHT = 124;
+        const PHONE_CARD_Y = {email:662, linkedin:798, resume:934, behance:1070};
 
         function drawPhoneScreen() {
             if (!phoneCtx) return;
@@ -3165,9 +3208,9 @@
             ctx.textAlign='center';ctx.fillStyle='#ecedfa';ctx.font=`600 32px ${font}`;
             const date=new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}).replace(',','');
             drawPortfolioText(ctx,date,360,130);
-            drawIOSLockClock(ctx,152,322);
-            ctx.fillStyle='#e6e9f5';ctx.font=`600 28px ${font}`;drawPortfolioText(ctx,'Sai Pranathi',360,522);
-            ctx.fillStyle='#bcc5db';ctx.font=`400 22px ${font}`;drawPortfolioText(ctx,'UI/UX & Product Designer',360,554);
+            drawIOSLockClock(ctx,150,428);
+            ctx.fillStyle='#e6e9f5';ctx.font=`600 28px ${font}`;drawPortfolioText(ctx,'Sai Pranathi',360,610);
+            ctx.fillStyle='#bcc5db';ctx.font=`400 22px ${font}`;drawPortfolioText(ctx,'UI/UX & Product Designer',360,641);
 
             const rows=[
                 {y:PHONE_CARD_Y.email,icon:'mail',title:'Email',detail:'boyinasaipranathi@gmail.com',color:'#198aff'},
@@ -3190,13 +3233,11 @@
                 ctx.fillStyle='#ecf0fb';ctx.font=`500 28px ${font}`;drawPortfolioText(ctx,row.detail,80,row.y+99);
                 ctx.textAlign='right';ctx.fillStyle='#d8dfed';ctx.font=`500 21px ${font}`;drawPortfolioText(ctx,'Tap to open',638,row.y+49);
             });
-            ctx.textAlign='center';ctx.fillStyle='#c8d0e4';ctx.font=`400 23px ${font}`;
-            drawPortfolioText(ctx,'Tap a card to connect',360,1180);
             // Two useful lock-screen shortcuts in place of a home-screen dock.
             [{icon:'mail',cx:140},{icon:'home',cx:580}].forEach(app=>{
-                ctx.fillStyle='rgba(225,234,255,.16)';ctx.beginPath();ctx.arc(app.cx,1260,43,0,Math.PI*2);ctx.fill();
+                ctx.fillStyle='rgba(225,234,255,.16)';ctx.beginPath();ctx.arc(app.cx,1285,43,0,Math.PI*2);ctx.fill();
                 ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=1.5;ctx.stroke();
-                drawPortfolioIcon(ctx,app.icon,app.cx-20,1240,40,'#fff');
+                drawPortfolioIcon(ctx,app.icon,app.cx-20,1265,40,'#fff');
             });
             ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.roundRect(270,1380,180,7,3.5);ctx.fill();
             ctx.restore();if(phoneTexture)phoneTexture.needsUpdate=true;
@@ -5095,7 +5136,7 @@
                         window.open(BEHANCE_PROFILE_URL, '_blank', 'noopener,noreferrer');
                         showToast('Opening Behance…');
                         return;
-                    } else if (py >= 1210 && py <= 1320) {
+                    } else if (py >= 1235 && py <= 1335) {
                         if (px >= 90 && px <= 190) {
                             window.location.href = 'mailto:boyinasaipranathi@gmail.com';
                             showToast('Contact: boyinasaipranathi@gmail.com');
