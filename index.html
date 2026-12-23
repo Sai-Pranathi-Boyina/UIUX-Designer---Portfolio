@@ -3034,41 +3034,117 @@
                 ctx.drawImage(phoneWallpaper,(720-w)/2,(1440-h)/2,w,h);
             }
         }
-        // Resolve Apple's actual display face locally; do not redistribute system fonts.
-        const phoneClockFont = new FontFace('Phone Clock SF',
-            'local("SFProDisplay-Thin"), local("SF Pro Display Thin")', {weight: '100'});
-        phoneClockFont.load().then(face => {
-            document.fonts.add(face);
-            if (phoneCtx) drawPhoneScreen();
-        }).catch(() => { /* Use the platform's system font when SF Pro is unavailable. */ });
-
-        function drawIOSLockClock(ctx, date = new Date()) {
-            const time = `${date.getHours()%12 || 12}:${String(date.getMinutes()).padStart(2,'0')}`;
-            const family = '"Phone Clock SF", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif';
-            ctx.save();
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'alphabetic';
-            // Fit with font size, preserving the real glyph proportions and stroke weight.
-            let size = 286;
-            ctx.font = `100 ${size}px ${family}`;
-            size *= Math.min(1, 612 / ctx.measureText(time).width);
-            ctx.font = `100 ${size}px ${family}`;
-            const metrics = ctx.measureText(time);
-            const ascent = metrics.actualBoundingBoxAscent || size * .72;
-            const descent = metrics.actualBoundingBoxDescent || 0;
-            const baseline = 286 + (ascent - descent) / 2;
-            const glass = ctx.createLinearGradient(0, baseline-ascent, 0, baseline+descent);
-            glass.addColorStop(0,'rgba(255,255,255,.97)');
-            glass.addColorStop(.42,'rgba(226,233,253,.78)');
-            glass.addColorStop(.78,'rgba(185,201,237,.42)');
-            glass.addColorStop(1,'rgba(229,237,255,.72)');
-            ctx.fillStyle = glass;
-            ctx.shadowColor = 'rgba(7,13,30,.18)';
-            ctx.shadowBlur = 2;
-            ctx.shadowOffsetY = 1;
-            ctx.fillText(time,360,baseline);
-            ctx.restore();
+        // The tall iOS lock-screen numerals, drawn as paths. Apple's font cannot be
+        // redistributed, and paths look the same on every device.
+        // Each digit is a centre line in a w × h box, stroked with an even weight.
+        function traceClockDigit(ctx, digit, w, h, weight) {
+            const r = Math.min(w*.56, h*.2), k = .6, mid = h*.47, half = weight/2;
+            // Quarter turns with slightly squared shoulders, as in the iOS numerals.
+            const up = (x0, x1, y) => { // vertical at x0, over the top at y, vertical at x1
+                const c = (x0+x1)/2, d = (x1-x0)/2;
+                ctx.bezierCurveTo(x0,y+r*(1-k),c-d*k,y,c,y);
+                ctx.bezierCurveTo(c+d*k,y,x1,y+r*(1-k),x1,y+r);
+            };
+            const down = (x0, x1, y) => { // the same turn through the bottom at y
+                const c = (x0+x1)/2, d = (x1-x0)/2;
+                ctx.bezierCurveTo(x0,y-r*(1-k),c-d*k,y,c,y);
+                ctx.bezierCurveTo(c+d*k,y,x1,y-r*(1-k),x1,y-r);
+            };
+            const loop = (top, bottom) => {
+                ctx.moveTo(0,top+r); up(0,w,top); ctx.lineTo(w,bottom-r); down(w,0,bottom); ctx.closePath();
+            };
+            const six = () => {
+                ctx.moveTo(w,h*.27); ctx.lineTo(w,r); up(w,0,0);
+                ctx.lineTo(0,h-r); down(0,w,h); ctx.lineTo(w,h*.4+r); up(w,0,h*.4);
+            };
+            ctx.beginPath();
+            switch (digit) {
+                case '0': loop(0,h); break;
+                case '1': ctx.moveTo(-half,h*.15); ctx.lineTo(w*.4,0); ctx.lineTo(w*.4,h+half); break;
+                case '2':
+                    ctx.moveTo(0,h*.27); ctx.lineTo(0,r); up(0,w,0); ctx.lineTo(w,h*.27);
+                    ctx.bezierCurveTo(w,h*.52,0,h*.62,0,h); ctx.lineTo(w+half,h); break;
+                case '3':
+                    ctx.moveTo(0,h*.27); ctx.lineTo(0,r); up(0,w,0); ctx.lineTo(w,mid-r);
+                    ctx.bezierCurveTo(w,mid-r*(1-k),w*.8,mid,w*.3,mid);
+                    ctx.moveTo(w*.3,mid);
+                    ctx.bezierCurveTo(w*.8,mid,w,mid+r*(1-k),w,mid+r);
+                    ctx.lineTo(w,h-r); down(w,0,h); ctx.lineTo(0,h*.75); break;
+                case '4':
+                    ctx.moveTo(w*.76,-h*.12); ctx.lineTo(0,h*.74); ctx.lineTo(w+half,h*.74);
+                    ctx.moveTo(w*.76,h*.42); ctx.lineTo(w*.76,h+half); break;
+                case '5':
+                    ctx.moveTo(w+half*.6,0); ctx.lineTo(0,0); ctx.lineTo(0,h*.39+r);
+                    up(0,w,h*.39); ctx.lineTo(w,h-r); down(w,0,h); ctx.lineTo(0,h*.75); break;
+                case '6': six(); break;
+                case '7':
+                    ctx.moveTo(-half,0); ctx.lineTo(w,0); ctx.lineTo(w,h*.1);
+                    ctx.bezierCurveTo(w,h*.36,w*.3,h*.55,w*.3,h+half); break;
+                case '8': loop(0,mid); loop(mid,h); break;
+                case '9': ctx.save(); ctx.translate(w,h); ctx.rotate(Math.PI); six(); ctx.restore(); break;
+            }
+            ctx.stroke();
         }
+
+        const phoneClockLayers = [0,1].map(() => {
+            const layer = document.createElement('canvas');
+            layer.width = 1440; layer.height = 760;
+            return layer;
+        });
+        function drawIOSLockClock(ctx, top, height, date = new Date()) {
+            const chars = [...`${date.getHours()%12 || 12}:${String(date.getMinutes()).padStart(2,'0')}`];
+            const weight = height*.118, gap = height*.062, maxWidth = 604;
+            // Like iOS, keep the height and narrow the digits when there are four of them.
+            const share = c => c === '1' ? .4 : 1; // centre-line width relative to a full digit
+            const fixed = chars.length*weight + (chars.length-1)*gap;
+            const units = chars.reduce((sum,c) => sum + (c === ':' ? 0 : share(c)), 0);
+            const w = Math.min(height*.325, (maxWidth-fixed)/units), h = height-weight;
+            const pad = 20;
+
+            const [shape, rim] = phoneClockLayers.map(layer => layer.getContext('2d'));
+            shape.setTransform(1,0,0,1,0,0); shape.clearRect(0,0,1440,760);
+            shape.setTransform(2,0,0,2,0,0);
+            shape.save();
+            shape.beginPath(); shape.rect(0,pad,720,height); shape.clip();
+            shape.lineWidth = weight; shape.lineCap = 'butt'; shape.lineJoin = 'miter';
+            let x = 360-(fixed+units*w)/2;
+            for (const c of chars) {
+                if (c === ':') {
+                    shape.beginPath();
+                    for (const y of [.32,.7]) {
+                        shape.moveTo(x+weight,pad+height*y);
+                        shape.arc(x+weight/2,pad+height*y,weight/2,0,Math.PI*2);
+                    }
+                    shape.fill(); x += weight+gap; continue;
+                }
+                shape.save(); shape.translate(x+weight/2,pad+weight/2);
+                traceClockDigit(shape,c,w,h,weight);
+                shape.restore();
+                x += w*share(c)+weight+gap;
+            }
+            shape.restore();
+
+            // Glass edge: the sliver of each shape left after subtracting a nudged copy.
+            rim.globalCompositeOperation = 'source-over';
+            rim.clearRect(0,0,1440,760); rim.drawImage(shape.canvas,0,0);
+            rim.globalCompositeOperation = 'destination-out'; rim.drawImage(shape.canvas,3,4);
+            rim.globalCompositeOperation = 'source-in';
+            rim.fillStyle = 'rgba(255,255,255,.75)'; rim.fillRect(0,0,1440,760);
+
+            shape.globalCompositeOperation = 'source-in';
+            const glass = shape.createLinearGradient(0,pad,140,pad+height);
+            glass.addColorStop(0,'rgba(244,246,255,.92)');
+            glass.addColorStop(.5,'rgba(205,213,243,.76)');
+            glass.addColorStop(1,'rgba(168,182,228,.62)');
+            shape.fillStyle = glass; shape.fillRect(0,0,720,380);
+            shape.globalCompositeOperation = 'source-over';
+
+            for (const layer of phoneClockLayers) ctx.drawImage(layer,0,top-pad,720,380);
+        }
+
+        // Shared by the drawing below and the tap areas on the 3D phone.
+        const PHONE_CARD_HEIGHT = 128;
+        const PHONE_CARD_Y = {email:580, linkedin:722, resume:864, behance:1006};
 
         function drawPhoneScreen() {
             if (!phoneCtx) return;
@@ -3086,33 +3162,33 @@
             ctx.fillStyle='#000';ctx.beginPath();ctx.roundRect(258,24,204,58,29);ctx.fill();
             ctx.fillStyle='#152033';ctx.beginPath();ctx.arc(432,53,9,0,Math.PI*2);ctx.fill();
 
-            ctx.textAlign='center';ctx.fillStyle='#ecedfa';ctx.font=`500 29px ${font}`;
-            const date=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
-            drawPortfolioText(ctx,date,360,146);
-            drawIOSLockClock(ctx);
-            ctx.fillStyle='#e6e9f5';ctx.font=`600 28px ${font}`;drawPortfolioText(ctx,'Sai Pranathi',360,429);
-            ctx.fillStyle='#bcc5db';ctx.font=`400 22px ${font}`;drawPortfolioText(ctx,'UI/UX & Product Designer',360,461);
+            ctx.textAlign='center';ctx.fillStyle='#ecedfa';ctx.font=`600 32px ${font}`;
+            const date=new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}).replace(',','');
+            drawPortfolioText(ctx,date,360,130);
+            drawIOSLockClock(ctx,152,322);
+            ctx.fillStyle='#e6e9f5';ctx.font=`600 28px ${font}`;drawPortfolioText(ctx,'Sai Pranathi',360,522);
+            ctx.fillStyle='#bcc5db';ctx.font=`400 22px ${font}`;drawPortfolioText(ctx,'UI/UX & Product Designer',360,554);
 
             const rows=[
-                {y:480,icon:'mail',title:'Email',detail:'boyinasaipranathi@gmail.com',color:'#198aff'},
-                {y:650,icon:'linkedin',title:'LinkedIn',detail:'sai-pranathi-boyina',color:'#087cbd'},
-                {y:820,icon:'document',title:'Resume',detail:'Download PDF',color:'#628a76'},
-                {y:990,icon:'behance',title:'Behance',detail:'Explore my design work',color:'#1768e8'}
+                {y:PHONE_CARD_Y.email,icon:'mail',title:'Email',detail:'boyinasaipranathi@gmail.com',color:'#198aff'},
+                {y:PHONE_CARD_Y.linkedin,icon:'linkedin',title:'LinkedIn',detail:'sai-pranathi-boyina',color:'#087cbd'},
+                {y:PHONE_CARD_Y.resume,icon:'document',title:'Resume',detail:'Download PDF',color:'#628a76'},
+                {y:PHONE_CARD_Y.behance,icon:'behance',title:'Behance',detail:'Explore my design work',color:'#1768e8'}
             ];
             rows.forEach(row=>{
-                ctx.save();ctx.beginPath();ctx.roundRect(54,row.y,612,140,30);ctx.clip();
+                ctx.save();ctx.beginPath();ctx.roundRect(54,row.y,612,PHONE_CARD_HEIGHT,30);ctx.clip();
                 ctx.filter='blur(14px)';drawPhoneWallpaper(ctx);ctx.filter='none';
-                const glass=ctx.createLinearGradient(54,row.y,666,row.y+140);
+                const glass=ctx.createLinearGradient(54,row.y,666,row.y+PHONE_CARD_HEIGHT);
                 glass.addColorStop(0,'rgba(233,239,255,.25)');glass.addColorStop(1,'rgba(187,203,240,.13)');
-                ctx.fillStyle=glass;ctx.fillRect(54,row.y,612,140);ctx.restore();
+                ctx.fillStyle=glass;ctx.fillRect(54,row.y,612,PHONE_CARD_HEIGHT);ctx.restore();
                 ctx.strokeStyle='rgba(255,255,255,.27)';ctx.lineWidth=1.5;
-                ctx.beginPath();ctx.roundRect(54,row.y,612,140,30);ctx.stroke();
-                ctx.fillStyle=row.color;ctx.beginPath();ctx.roundRect(78,row.y+24,44,44,12);ctx.fill();
-                drawPortfolioIcon(ctx,row.icon,87,row.y+33,26,'#fff');
+                ctx.beginPath();ctx.roundRect(54,row.y,612,PHONE_CARD_HEIGHT,30);ctx.stroke();
+                ctx.fillStyle=row.color;ctx.beginPath();ctx.roundRect(78,row.y+19,44,44,12);ctx.fill();
+                drawPortfolioIcon(ctx,row.icon,87,row.y+28,26,'#fff');
                 ctx.textAlign='left';ctx.fillStyle='#fff';ctx.font=`600 32px ${font}`;
-                drawPortfolioText(ctx,row.title,138,row.y+55);
-                ctx.fillStyle='#ecf0fb';ctx.font=`500 28px ${font}`;drawPortfolioText(ctx,row.detail,80,row.y+104);
-                ctx.textAlign='right';ctx.fillStyle='#d8dfed';ctx.font=`500 21px ${font}`;drawPortfolioText(ctx,'Tap to open',638,row.y+53);
+                drawPortfolioText(ctx,row.title,138,row.y+51);
+                ctx.fillStyle='#ecf0fb';ctx.font=`500 28px ${font}`;drawPortfolioText(ctx,row.detail,80,row.y+99);
+                ctx.textAlign='right';ctx.fillStyle='#d8dfed';ctx.font=`500 21px ${font}`;drawPortfolioText(ctx,'Tap to open',638,row.y+49);
             });
             ctx.textAlign='center';ctx.fillStyle='#c8d0e4';ctx.font=`400 23px ${font}`;
             drawPortfolioText(ctx,'Tap a card to connect',360,1180);
@@ -5001,20 +5077,21 @@
                     const hit = hits[0];
                     const px = hit.uv.x * 720;
                     const py = (1.0 - hit.uv.y) * 1440;
+                    const onCard = y => px >= 54 && px <= 666 && py >= y && py <= y + PHONE_CARD_HEIGHT;
 
-                    if (py >= 480 && py <= 620) {
+                    if (onCard(PHONE_CARD_Y.email)) {
                         window.location.href = 'mailto:boyinasaipranathi@gmail.com';
                         showToast('Opening your email app…');
                         return;
-                    } else if (py >= 650 && py <= 790) {
+                    } else if (onCard(PHONE_CARD_Y.linkedin)) {
                         window.open('https://www.linkedin.com/in/sai-pranathi-boyina-193ba723b/', '_blank');
                         showToast('Opening LinkedIn…');
                         return;
-                    } else if (py >= 820 && py <= 960) {
+                    } else if (onCard(PHONE_CARD_Y.resume)) {
                         window.open('Boyina_Sai_Pranathi_CV.pdf', '_blank');
                         showToast('Downloading resume…');
                         return;
-                    } else if (px >= 54 && px <= 666 && py >= 990 && py <= 1130) {
+                    } else if (onCard(PHONE_CARD_Y.behance)) {
                         window.open(BEHANCE_PROFILE_URL, '_blank', 'noopener,noreferrer');
                         showToast('Opening Behance…');
                         return;
