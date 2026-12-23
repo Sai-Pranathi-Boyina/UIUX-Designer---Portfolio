@@ -34,9 +34,6 @@
         }
         // Project controls under the monitor.
         document.getElementById('project-all').hidden = !project;
-        const story = document.getElementById('project-story');
-        story.href = `overview.html#${project ? project.id : 'work'}`;
-        story.textContent = project ? 'Read about this project' : 'Read about the work';
         if (applying || !record) return;
         const hash = currentSection ? `#${paths[currentSection]}${project ? '/' + project.id : ''}` : '';
         if ((location.hash === '#home' ? '' : location.hash) !== hash) history.pushState(null, '', location.pathname + (hash || location.search.replace(/[?&]sec=\d+/, '')));

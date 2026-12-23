@@ -656,9 +656,9 @@
 
     <!-- Loading: the copy is readable at once; the room arrives behind it -->
     <div id="loader">
-        <p id="loader-text" role="status">Setting up the studio</p>
-        <div class="loader-track"><i id="loader-bar"></i></div>
-        <a href="overview.html">Short on time? Read it on one page</a>
+        <div class="loader-pear" aria-hidden="true"><img src="pear.svg" alt=""><img id="loader-lit" src="pear.svg" alt=""></div>
+        <p id="loader-text" role="status">Waking up the room</p>
+        <a href="overview.html">Open the simple version</a>
     </div>
     <p id="route-status" class="badge-sr-only" role="status"></p>
 
@@ -690,14 +690,18 @@
     </button>
 
     <!-- ---------------- HERO SECTION (Right Side - Hierarchy Refined) ---------------- -->
-    <div class="hero-panel-wrapper active" id="hero-panel">
-        <p class="hero-kicker">HI, I'M SAI PRANATHI</p>
-        <h1 class="hero-heading">UI/UX &amp; Product Designer</h1>
+    <div class="hero-panel-wrapper" id="hero-panel">
+        <div class="hero-kicker">HI, I'M SAI PRANATHI</div>
+        <h1 class="hero-heading" aria-label="UI/UX &amp; Product Designer"><span class="typed-text"></span><span class="type-cursor">|</span></h1>
         <div class="hero-accent-line"></div>
         <p class="hero-lead">I designed UltraMind’s iOS app from the ground up. Now I design websites, CRM tools and brand creatives at Svelty.</p>
         <div class="hero-buttons">
-            <a class="btn-primary-hero" href="#projects">View my work</a>
-            <a class="btn-secondary-hero" href="overview.html">Read it on one page</a>
+            <button class="btn-primary-hero" onclick="goToSection(3)">
+                <span>View My Work <svg class="ui-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 18 18 6 M6 6h12v12"></path></svg></span>
+            </button>
+            <a class="btn-secondary-hero" href="mailto:boyinasaipranathi@gmail.com">
+                <span>Get in Touch</span>
+            </a>
         </div>
     </div>
 
@@ -778,7 +782,6 @@
     <nav id="monitor-controls" class="skills-controls" aria-label="Browse projects" hidden>
         <button type="button" id="project-all" onclick="showProject('')" hidden>All projects</button>
         <button type="button" class="step" onclick="stepProject(-1)" aria-label="Previous project">‹</button>
-        <a id="project-story" class="primary" href="overview.html#work">Read about the work</a>
         <button type="button" class="step" onclick="stepProject(1)" aria-label="Next project">›</button>
         <a id="monitor-behance-link" href="https://www.behance.net/saipraboyina2" target="_blank" rel="noopener noreferrer">View all work on Behance <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6 M6 6h12v12"></path></svg></a>
     </nav>
@@ -787,14 +790,15 @@
     <script src="vendor/GLTFLoader.js"></script>
     <script src="vendor/tween-18.6.4.js"></script>
     <script src="room-loader.js"></script>
+    <script src="room-life.js"></script>
     <script src="ui-icons.js?v=20261113-behance"></script>
-    <script src="experience-badge.js?v=20261223-smooth"></script>
+    <script src="experience-badge.js?v=20261223-life"></script>
     <script src="skills-screen.js?v=20261109-outline"></script>
-    <script src="monitor-desktop.js?v=20261223-routes"></script>
+    <script src="monitor-desktop.js?v=20261223-life"></script>
     <script src="room-accents.js?v=20261117-pear3"></script>
-    <script src="room-lighting.js?v=20261223-routes"></script>
-    <script src="room-batching.js?v=20261223-smooth"></script>
-    <script src="room-performance.js?v=20261223-smooth"></script>
+    <script src="room-lighting.js?v=20261223-life"></script>
+    <script src="room-batching.js?v=20261223-life"></script>
+    <script src="room-performance.js?v=20261223-life"></script>
     <script>
         // ---------------- THREE.JS INITIALIZATION ----------------
         const container = document.getElementById('canvas-container');
@@ -969,7 +973,7 @@
         const fillLight = new THREE.DirectionalLight(0xf4efe7, 0.85);
         fillLight.position.set(1.5, 6.5, -4.2);
         scene.add(fillLight);
-        let roomLighting = null;
+        let roomLighting = null, roomLife = null;
 
         let mixer;
         let activeActions = [];
@@ -1068,6 +1072,7 @@
                 desc: 'A self-insight dashboard for logical and creative daily patterns, with two switchable feeds and a calm, consistent chart language.',
                 tools: ['Figma'],
                 highlights: ['Logical & creative feeds', '11 cards · 6 chart types', 'Mood: expression, colour & label'],
+                process: ['Joined both feeds with one simple toggle', 'Kept charts rounded and colours calm', 'Paired mood colours with faces and labels'],
                 link: 'https://www.behance.net/gallery/258423315/Mood-Mind-Insights-Dashboard-Mobile-UI-Design',
                 displayUrl: 'behance.net/gallery/258423315',
                 ctaText: 'View Behance Case Study ↗',
@@ -1081,6 +1086,7 @@
                 desc: 'College information was scattered across notices, PDFs and chats. Campus Connect brings fees, syllabus, results and previous papers into one mobile experience.',
                 tools: ['Figma'],
                 highlights: ['Fees, syllabus, results & papers', '4W+H, journeys & user flows', 'Design system & interface states'],
+                process: ['Framed the problem and mapped journeys', 'Kept key tasks within two taps of Home', 'Designed error, empty and help states'],
                 link: 'https://www.behance.net/gallery/257994833/Campus-Connect-College-Management-App-UIUX',
                 displayUrl: 'behance.net/gallery/257994833',
                 ctaText: 'View Behance Case Study ↗',
@@ -1094,6 +1100,7 @@
                 desc: 'Designed and developed CMS websites for different use cases, including a college cultural fest website and a jewellery website, focusing on clear content presentation, visual design, and easy content management.',
                 tools: ['WordPress', 'Figma'],
                 highlights: ['Content Presentation', 'Visual Design', 'Content Management'],
+                process: ['Designed in Figma', 'Built in WordPress for easy editing'],
                 link: 'https://brau-vibrantvista2k24.42web.io',
                 displayUrl: 'brau-vibrantvista2k24.42web.io',
                 ctaText: 'Visit Live Website ↗',
@@ -1107,6 +1114,7 @@
                 desc: 'Started product design from the ground up: user flows, wireframes, high-fidelity interfaces, widgets and interactive prototypes for an iOS app that tracks emotions and cognitive patterns, plus the official website.',
                 tools: ['Figma', 'Figma AI', 'Claude Design', 'Adobe'],
                 highlights: ['Flows, UI & widgets for iOS', 'Interactive prototypes', 'Design reviews with engineering'],
+                process: ['Led discussions with CTOs and CEOs', 'Balanced user needs with feasibility', 'Built automations for repeat design tasks'],
                 link: 'https://ultramind.life',
                 displayUrl: 'https://ultramind.life',
                 ctaText: 'Visit Live Website ↗',
@@ -1120,6 +1128,7 @@
                 desc: "Designed and developed the Svelty Marketing Agency website to capture users' attention and encourage more conversions.",
                 tools: ['Figma', 'Claude Design'],
                 highlights: ['Attention Capture', 'Conversion Focus', 'Website Design'],
+                process: ['Designed and developed end to end', 'Shaped the page to encourage conversions'],
                 link: 'https://svelty.in',
                 displayUrl: 'https://svelty.in',
                 ctaText: 'Visit Live Website ↗',
@@ -1133,6 +1142,7 @@
                 desc: "Designed and developed Svelty's CRM platform to manage roles, responsibilities, tasks, and workflows.",
                 tools: ['Figma', 'Claude Design'],
                 highlights: ['Role Management', 'Task Tracking', 'Workflows'],
+                process: ['Put what needs attention first', 'Brought clients, team and finance together'],
                 link: 'https://crm.svelty.in',
                 displayUrl: 'crm.svelty.in',
                 ctaText: 'Open CRM Platform ↗',
@@ -1463,7 +1473,19 @@
                     ctx.font = '500 25px "Montserrat", sans-serif';
                     termY = drawWrappedText(ctx, highlight, 1238, termY, 627, 35);
                 });
-                termY += 20;
+                termY += 18;
+                ctx.fillStyle = '#ffb1cb';
+                ctx.font = 'bold 27px "Montserrat", sans-serif';
+                drawPortfolioText(ctx, 'How I worked', 1205, termY);
+                termY += 38;
+                p.process.forEach(step => {
+                    ctx.fillStyle = '#8fd3c1';
+                    drawPortfolioText(ctx, '•', 1210, termY);
+                    ctx.fillStyle = '#f2edf7';
+                    ctx.font = '500 25px "Montserrat", sans-serif';
+                    termY = drawWrappedText(ctx, step, 1238, termY, 627, 35);
+                });
+                termY += 18;
                 ctx.fillStyle = '#a7e4d4';
                 ctx.font = '600 23px "Montserrat", sans-serif';
                 drawWrappedText(ctx, 'Tools: ' + p.tools.join(' · '), 1205, termY, 660, 32);
@@ -1725,8 +1747,7 @@
 
         // ---------------- LOAD GLTF OFFICE MODEL ----------------
         loadRoomModel(portion => {
-            document.getElementById('loader-bar').style.transform = `scaleX(${portion})`;
-            if (portion === 1) document.getElementById('loader-text').textContent = 'Switching on the lights';
+            document.getElementById('loader-lit').style.clipPath = `inset(${100 - portion * 88}% 0 0 0)`;
         }).then(
             (gltf) => {
                 officeModel = gltf.scene;
@@ -2050,6 +2071,8 @@
                     }
                 });
 
+                roomLife = createRoomLife({ THREE, scene, findNode, camera: parallaxCamera, reduced: cursorReducedMotion,
+                    atHome: () => currentSection === 0 });
                 // Dismiss loading screen seamlessly
                 const loaderEl = document.getElementById('loader');
                 if (loaderEl) {
@@ -2072,7 +2095,8 @@
                     if (route.section !== 0) window.applyPortfolioRoute(true);
                     return;
                 }
-                const duration = 2400, ease = TWEEN.Easing.Cubic.InOut;
+                roomLighting?.powerOn();
+                const duration = 3000, ease = TWEEN.Easing.Cubic.InOut;
                 const [px, py, pz] = home.cameraPos, [tx, ty, tz] = home.cameraTarget;
                 // Held with the section flights, so any navigation can take over midway.
                 sectionCameraTweens = [
@@ -2144,6 +2168,12 @@
                 .find(({object}) => { for (let node = object; node; node = node.parent) if (!node.visible) return false; return !object.isSprite; });
             for (let node = hit?.object; node; node = node.parent) if (/desk.?lamp|pear mini/i.test(node.name)) return true;
             return false;
+        }
+
+        function roomGirlAtPointer() {
+            const hit = raycaster.intersectObject(officeModel, true)
+                .find(({object}) => { for (let node = object; node; node = node.parent) if (!node.visible) return false; return true; });
+            return !!hit && !!roomLife?.owns(hit.object);
         }
 
         function roomSectionAtPointer() {
@@ -2295,9 +2325,86 @@
             }
         }
 
-        // ---------------- HERO ----------------
+        // ---------------- HERO TEXT ENTRANCE & TYPING TRANSITION ----------------
+        let hasIntroHeroPlayed = false;
+
         function showHeroTextWithTransition() {
-            document.getElementById('hero-panel').classList.add('active');
+            const heroPanel = document.getElementById('hero-panel');
+            if (!heroPanel) return;
+
+            heroPanel.classList.add('active');
+
+            const kickerEl = heroPanel.querySelector('.hero-kicker');
+            const typedSpan = heroPanel.querySelector('.typed-text');
+            const cursorSpan = heroPanel.querySelector('.type-cursor');
+            const lineEl = heroPanel.querySelector('.hero-accent-line');
+            const descEl = heroPanel.querySelector('.hero-lead');
+            const actionsEl = heroPanel.querySelector('.hero-buttons');
+
+            const fullHeadingText = "UI/UX & Product Designer";
+
+            if (hasIntroHeroPlayed) {
+                if (typedSpan) typedSpan.textContent = fullHeadingText;
+                if (cursorSpan) cursorSpan.style.display = 'none';
+                if (kickerEl) { kickerEl.style.opacity = '1'; kickerEl.style.transform = 'translateY(0)'; }
+                if (lineEl) lineEl.style.width = '64px';
+                if (descEl) { descEl.style.opacity = '1'; descEl.style.transform = 'translateY(0)'; }
+                if (actionsEl) { actionsEl.style.opacity = '1'; actionsEl.style.transform = 'translateY(0) scale(1)'; }
+                return;
+            }
+            hasIntroHeroPlayed = true;
+
+            // 1. Kicker appears smoothly
+            setTimeout(() => {
+                if (kickerEl) {
+                    kickerEl.style.opacity = '1';
+                    kickerEl.style.transform = 'translateY(0)';
+                }
+            }, 100);
+
+            // 2. Heading typing effect starts cleanly
+            if (typedSpan) typedSpan.textContent = '';
+            let charIdx = 0;
+            const typeSpeed = 34; // ~34ms per char = ~800ms total
+            setTimeout(() => {
+                const interval = setInterval(() => {
+                    if (charIdx < fullHeadingText.length) {
+                        if (typedSpan) typedSpan.textContent += fullHeadingText.charAt(charIdx);
+                        charIdx++;
+                    } else {
+                        clearInterval(interval);
+
+                        // Cursor fade
+                        setTimeout(() => {
+                            if (cursorSpan) {
+                                cursorSpan.style.transition = 'opacity 0.4s ease';
+                                cursorSpan.style.opacity = '0';
+                            }
+                        }, 400);
+
+                        // 3. Accent Line expands
+                        setTimeout(() => {
+                            if (lineEl) lineEl.style.width = '64px';
+                        }, 100);
+
+                        // 4. Description fades & floats up
+                        setTimeout(() => {
+                            if (descEl) {
+                                descEl.style.opacity = '1';
+                                descEl.style.transform = 'translateY(0)';
+                            }
+                        }, 220);
+
+                        // 5. Buttons pop in
+                        setTimeout(() => {
+                            if (actionsEl) {
+                                actionsEl.style.opacity = '1';
+                                actionsEl.style.transform = 'translateY(0) scale(1)';
+                            }
+                        }, 360);
+                    }
+                }, typeSpeed);
+            }, 350);
         }
 
         // The opening flight ends here, whether it lands or a visitor cuts it short.
@@ -2305,6 +2412,9 @@
             if (roomTouchpointsReady) return;
             roomTouchpointsReady = true;
             document.body.dataset.room = 'ready';
+            if (currentSection !== 0) return;
+            showHeroTextWithTransition();
+            setTimeout(() => { if (currentSection === 0) roomLife?.greet(); }, 700);
         }
 
         // ---------------- PROJECTS MONITOR DESK (RAO MUHAMMAD HAMZA DESKTOP INTERACTION) ----------------
@@ -3259,7 +3369,7 @@
             if (officeModel) {
                 raycaster.setFromCamera(mouse, parallaxCamera);
                 if (currentSection === 0 && roomTouchpointsReady) {
-                    renderer.domElement.style.cursor = roomLampAtPointer() || roomSectionAtPointer() !== null ? 'pointer' : 'default';
+                    renderer.domElement.style.cursor = roomLampAtPointer() || roomGirlAtPointer() || roomSectionAtPointer() !== null ? 'pointer' : 'default';
                     return;
                 }
 
@@ -3363,6 +3473,7 @@
                     roomLighting.select(document.body.dataset.roomMode === 'night' ? 'day' : 'night', true);
                     return;
                 }
+                if (roomGirlAtPointer()) { roomLife.greet(); return; }
                 const section = roomSectionAtPointer();
                 if (section !== null) goToSection(section);
                 return;
@@ -3656,6 +3767,7 @@
             if (mixer) {
                 mixer.update(delta);
             }
+            roomLife?.update(delta);
 
             controls.update();
             camera.updateMatrixWorld();
@@ -3666,6 +3778,7 @@
             if(overlayDue) {
                 updateLiveMonitorPreviewPosition();
                 updateRoomTouchpoints();
+                roomLife?.updateOverlay(parallaxCamera);
                 lastOverlayUpdate=elapsedTime;
             }
             const night=document.body.dataset.roomMode==='night';
@@ -3700,6 +3813,6 @@
         });
     </script>
     <script src="room-routes.js"></script>
-    <script src="mobile.js?v=20261223-routes"></script>
+    <script src="mobile.js?v=20261223-life"></script>
 </body>
 </html>

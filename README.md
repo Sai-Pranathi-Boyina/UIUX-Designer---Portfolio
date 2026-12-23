@@ -23,7 +23,9 @@ The portfolio transforms a traditional design CV into an interactive 3D studio e
 
 Every stop has its own address, such as `#projects/campus-connect` or `#contact`, so any part of the room can be linked.
 
-[`overview.html`](overview.html) holds the same portfolio on one readable page. It needs no JavaScript or WebGL, prints cleanly, and is where visitors land if their device cannot draw the room.
+Arrive to a dark room and the lamps come on one by one. Pranathi looks up, says hello and follows the cursor with her gaze. Click her, the desk lamp or the pear.
+
+`overview.html` is only a fallback for devices that cannot draw 3D.
 
 ---
 
@@ -39,9 +41,10 @@ Every stop has its own address, such as `#projects/campus-connect` or `#contact`
 | `index.html` | The 3D room |
 | `room-routes.js` | Section and project links, titles, back button |
 | `room-loader.js` | Model download with progress |
+| `room-life.js` | Greeting, gaze, steam and dust |
 | `room-ui.css` | Loading state, entrance and bottom bars |
 | `mobile.js`, `mobile.css` | Phone and tablet layout |
-| `overview.html`, `overview.css` | The one-page portfolio |
+| `overview.html`, `overview.css` | Fallback without 3D |
 
 ### Updating the model
 
@@ -49,7 +52,7 @@ Replace `home_office.glb`, then update its byte count in `room-loader.js` so the
 
 ### Updating project text
 
-Project copy lives in two places: `projectsData` in `index.html` (the room) and `overview.html`.
+Project copy lives in two places: `projectsData` in `index.html` (the room) and `overview.html` (the fallback).
 
 ---
 

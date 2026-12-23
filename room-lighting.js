@@ -324,31 +324,39 @@ window.createRoomLighting = function ({scene, renderer, ambientLight, keyLight, 
     });
     select(target?'night':'day');
     let appliedMix=NaN,appliedDoorAngle=NaN;
+    // Arrival: from 0 to 1 the lamps come on one after another.
+    let power=1,appliedPower=NaN;
+    const lampPower=(i,count)=>{const start=.12+.6*i/Math.max(1,count);return THREE.MathUtils.smoothstep(power,start,start+.16);};
+    let poweredAt=-Infinity;
+    function powerOn() {if(!reduced.matches) {power=0;poweredAt=performance.now();}}
     function update(delta) {
         mix=reduced.matches?target:THREE.MathUtils.lerp(mix,target,1-Math.exp(-3*Math.min(delta,.1)));
         if(Math.abs(mix-target)<.001)mix=target;
+        power=Math.min(1,(performance.now()-poweredAt)/3400);
         const doorAngle=Math.max(Math.abs(leftDoor?.rotation.y||0),Math.abs(rightDoor?.rotation.y||0));
-        if(mix===appliedMix && doorAngle===appliedDoorAngle) return;
+        if(mix===appliedMix && doorAngle===appliedDoorAngle && power===appliedPower) return;
+        appliedPower=power;
+        const allOn=.15+.85*power;
         appliedMix=mix;appliedDoorAngle=doorAngle;
         scene.background.copy(dayBackground).lerp(nightBackground,mix);
         ambientLight.color.copy(dayAmbient).lerp(nightAmbient,mix);
-        ambientLight.intensity=THREE.MathUtils.lerp(1.35,.24,mix);
+        ambientLight.intensity=THREE.MathUtils.lerp(1.35,.24,mix)*allOn;
         keyLight.color.copy(dayKey).lerp(nightKey,mix);
-        keyLight.intensity=THREE.MathUtils.lerp(1.85,.04,mix);
+        keyLight.intensity=THREE.MathUtils.lerp(1.85,.04,mix)*allOn;
         fillLight.color.copy(dayFill).lerp(nightFill,mix);
-        fillLight.intensity=THREE.MathUtils.lerp(.85,.16,mix);
+        fillLight.intensity=THREE.MathUtils.lerp(.85,.16,mix)*allOn;
         renderer.toneMappingExposure=THREE.MathUtils.lerp(1.08,.90,mix);
-        washes.forEach(material=>{material.opacity=.40*mix;});
-        shelfBeamStrength.value=.075*mix;
+        washes.forEach((material,i)=>{material.opacity=.40*mix*lampPower(i,washes.length);});
+        shelfBeamStrength.value=.075*mix*lampPower(1,3);
         palette.forEach(({material,day,night})=>material.color.copy(day).lerp(night,mix));
         woodMix.value=mix;
-        sources.forEach(({light,intensity})=>{light.intensity=intensity*mix;});
+        sources.forEach(({light,intensity},i)=>{light.intensity=intensity*mix*lampPower(i,sources.length);});
         // Fade with the actual door pose, including when reversing an opening animation.
         // Closed doors must not leak unshadowed point light onto the outside of the room.
         const cabinetOpen=THREE.MathUtils.smoothstep(doorAngle,.08,.9);
         cabinetSources.forEach(({light,intensity})=>{light.intensity=intensity*mix*cabinetOpen;});
-        emitters.forEach(material=>{material.emissiveIntensity=THREE.MathUtils.lerp(.05,1.25,mix);});
+        emitters.forEach((material,i)=>{material.emissiveIntensity=THREE.MathUtils.lerp(.05,1.25,mix)*lampPower(i,emitters.length);});
     }
     update(0);
-    return {update,select,group,settled:()=>mix===target};
+    return {update,select,powerOn,group,settled:()=>mix===target && power===1};
 };
