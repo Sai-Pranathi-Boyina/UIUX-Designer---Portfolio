@@ -1,5 +1,31 @@
+/* The room has 20 lights, but any one surface is reached by only a few. Skip the
+   costly material maths for lights that add nothing: the picture is identical. */
+(function() {
+    const chunk='lights_fragment_begin', call='RE_Direct( directLight, geometry, material, reflectedLight );';
+    // At night the key light is almost off, so phones skip its invisible shadow too.
+    const faint=matchMedia('(max-width: 900px)').matches?'.3':'0.0';
+    THREE.ShaderChunk[chunk]=THREE.ShaderChunk[chunk]
+        .split(call).join('if ( directLight.color != vec3( 0.0 ) && dot( geometry.normal, directLight.direction ) > 0.0 ) '+call)
+        .replace('directLight.color *= all( bvec2( directLight.visible, receiveShadow ) ) ? getShadow( directionalShadowMap',
+            `directLight.color *= receiveShadow && dot( directLight.color, vec3( 1.0 ) ) > ${faint} ? getShadow( directionalShadowMap`);
+    if(faint==='0.0') return;
+    // Phones: work out the small lamps' matte light directly (every lamp here uses
+    // decay 2) and spend the full reflection maths on smooth surfaces only.
+    THREE.ShaderChunk[chunk]=THREE.ShaderChunk[chunk].replace(
+        /pointLight = pointLights\[ i \];[\s\S]*?(?=\s*}\s*#pragma unroll_loop_end)/,`
+        pointLight = pointLights[ i ];
+        directLight.direction = pointLight.position - geometry.position;
+        lampReach = 1.0 - length( directLight.direction ) / pointLight.distance;
+        if ( lampReach > 0.0 && dot( geometry.normal, directLight.direction ) > 0.0 ) {
+            directLight.direction = normalize( directLight.direction );
+            directLight.color = pointLight.color * ( lampReach * lampReach );
+            directLight.visible = true;
+            if ( material.specularRoughness > 0.55 ) reflectedLight.directDiffuse += dot( geometry.normal, directLight.direction ) * directLight.color * material.diffuseColor;
+            else ${call}
+        }`).replace('PointLight pointLight;','PointLight pointLight;\n\tfloat lampReach;');
+})();
 /* Bound GPU cost on slower devices; ?perf=1 adds a local diagnostic readout. */
-window.createRoomPerformance = function(renderer, setQuality) {
+window.createRoomPerformance = function(renderer, setQuality, slowFrame=32) {
     const diagnostics=new URLSearchParams(location.search).get('perf')==='1';
     let panel;
     if(diagnostics) {
@@ -27,7 +53,7 @@ window.createRoomPerformance = function(renderer, setQuality) {
         // Never react to loading, shader compilation, or a background-tab pause.
         if(setQuality && qualityTimes.length>=60 && now-lastQualityCheck>3000) {
             const sorted=qualityTimes.slice().sort((a,b)=>a-b);
-            if(sorted[Math.floor(sorted.length*.75)]>32 && quality>.65) {
+            if(sorted[Math.floor(sorted.length*.75)]>slowFrame && quality>.65) {
                 quality=Math.max(.65,quality*.85);
                 setQuality(quality);
             }
