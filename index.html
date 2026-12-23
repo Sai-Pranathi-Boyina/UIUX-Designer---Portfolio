@@ -2185,8 +2185,8 @@
     <script src="ui-icons.js?v=20261113-behance"></script>
     <script src="experience-badge.js?v=20261223-smooth"></script>
     <script src="skills-screen.js?v=20261109-outline"></script>
-    <script src="phone-clock.js?v=20261223-notify"></script>
-    <script src="phone-notifications.js?v=20261223-notify"></script>
+    <script src="phone-clock.js?v=20261223-ios"></script>
+    <script src="phone-notifications.js?v=20261223-ios"></script>
     <script src="monitor-desktop.js?v=20261223-smooth"></script>
     <script src="room-accents.js?v=20261117-pear3"></script>
     <script src="room-lighting.js?v=20261223-smooth"></script>
@@ -3062,6 +3062,8 @@
         }
 
         // Shared by the drawing below and the tap areas on the 3D phone.
+        const PHONE_SHORTCUTS = {torch:{cx:135,cy:1299,r:52}, camera:{cx:585,cy:1299,r:52}};
+        let phoneTorchOn = false;
         const PHONE_CARD_X = 26, PHONE_CARD_HEIGHT = 124;
         const PHONE_CARD_Y = {email:688, linkedin:826, resume:964, behance:1102};
 
@@ -3071,25 +3073,13 @@
             ctx.save();ctx.setTransform(2,0,0,2,0,0);
             drawPhoneWallpaper(ctx);
             const font='-apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif';
-            ctx.textBaseline='alphabetic';ctx.textAlign='left';
-            ctx.fillStyle='#f6f7ff';ctx.font=`500 20px ${font}`;
-            for (let i=0;i<4;i++) { // signal, with the last bar dimmed
-                ctx.globalAlpha=i===3?.35:1;
-                ctx.beginPath();ctx.roundRect(518+i*9.5,56-(7+i*4.5),6.5,7+i*4.5,2);ctx.fill();
-            }
-            ctx.globalAlpha=1;
-            ctx.textAlign='right';ctx.font=`500 24px ${font}`;drawPortfolioText(ctx,'5G',597,56);
-            ctx.save();ctx.beginPath();ctx.roundRect(607,33,45,25,8);ctx.clip();
-            ctx.fillStyle='rgba(246,247,255,.45)';ctx.fillRect(607,33,45,25);
-            ctx.fillStyle='#f6f7ff';ctx.fillRect(607,33,35,25);ctx.restore();
-            ctx.fillStyle='rgba(246,247,255,.45)';ctx.beginPath();ctx.roundRect(654,41,3,9,1.5);ctx.fill();
-            ctx.fillStyle='#000';ctx.beginPath();ctx.roundRect(258,24,204,58,29);ctx.fill();
-            ctx.fillStyle='#152033';ctx.beginPath();ctx.arc(432,53,9,0,Math.PI*2);ctx.fill();
+            drawPhoneStatusBar(ctx,font);
 
-            ctx.textAlign='center';ctx.fillStyle='#ecedfa';ctx.font=`600 32px ${font}`;
+            ctx.textAlign='center';ctx.fillStyle='#f4f4ff';ctx.font=`600 36px ${font}`;
             const date=new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}).replace(',','');
-            drawPortfolioText(ctx,date,360,130);
-            drawIOSLockClock(ctx,{top:152,height:482,paintWallpaper:drawPhoneWallpaper});
+            drawPortfolioText(ctx,date,360,135);
+            drawIOSLockClock(ctx,{top:152,height:482,paintWallpaper:drawPhoneWallpaper,
+                key:`${formatCurrentPhoneTime()}|${phoneWallpaper.complete}`});
             drawPhonePetal(ctx);
             ctx.fillStyle='#e6e9f5';ctx.font=`600 28px ${font}`;drawPortfolioText(ctx,'Sai Pranathi',360,634);
             ctx.fillStyle='#bcc5db';ctx.font=`400 22px ${font}`;drawPortfolioText(ctx,'UI/UX & Product Designer',360,665);
@@ -3101,12 +3091,9 @@
                 {y:PHONE_CARD_Y.resume,icon:'document',title:'Resume',detail:'Download PDF'},
                 {y:PHONE_CARD_Y.behance,icon:'behance',title:'Behance',detail:'Explore my design work'}
             ].forEach(card=>drawPhoneNotification(ctx,{...card,x:PHONE_CARD_X,w:720-2*PHONE_CARD_X,h:PHONE_CARD_HEIGHT,note:'Tap to open',font}));
-            // Two useful lock-screen shortcuts in place of a home-screen dock.
-            [{icon:'mail',cx:140},{icon:'home',cx:580}].forEach(app=>{
-                drawPhoneGlassButton(ctx,app.cx,1296,43);
-                drawPortfolioIcon(ctx,app.icon,app.cx-20,1276,40,'#fff');
-            });
-            ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.roundRect(270,1380,180,7,3.5);ctx.fill();
+            Object.entries(PHONE_SHORTCUTS).forEach(([symbol,{cx,cy,r}])=>
+                drawPhoneShortcut(ctx,{symbol,cx,cy,r,on:symbol==='torch' && phoneTorchOn}));
+            ctx.fillStyle='#fbfbff';ctx.beginPath();ctx.roundRect(231,1413,258,9,4.5);ctx.fill();
             ctx.restore();if(phoneTexture)phoneTexture.needsUpdate=true;
         }
 
@@ -5003,16 +4990,20 @@
                         window.open(BEHANCE_PROFILE_URL, '_blank', 'noopener,noreferrer');
                         showToast('Opening Behance…');
                         return;
-                    } else if (py >= 1248 && py <= 1344) {
-                        if (px >= 90 && px <= 190) {
-                            window.location.href = 'mailto:boyinasaipranathi@gmail.com';
-                            showToast('Contact: boyinasaipranathi@gmail.com');
-                            return;
-                        } else if (px >= 530 && px <= 630) {
-                            goToSection(0);
-                            showToast('Back to the room');
-                            return;
-                        }
+                    }
+                    const shortcut = Object.keys(PHONE_SHORTCUTS).find(name => {
+                        const {cx,cy,r} = PHONE_SHORTCUTS[name];
+                        return Math.hypot(px-cx,py-cy) <= r+8;
+                    });
+                    if (shortcut === 'torch') {
+                        phoneTorchOn = !phoneTorchOn;
+                        drawPhoneScreen();
+                        showToast(phoneTorchOn ? 'Torch on' : 'Torch off');
+                        return;
+                    } else if (shortcut === 'camera') {
+                        goToSection(0);
+                        showToast('Here’s the room');
+                        return;
                     }
                 }
             }

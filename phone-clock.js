@@ -36,9 +36,10 @@
             M(x,top); R(w,top,w,h); L(w,foot); L(x,foot); L(x,top+b*1.14);
             R(0,top+b*1.98,0,top+b*.93); R(0,top+b*.93,x,top); p.closePath();
         } else if (digit === '2') {
+            const base = h+8; // low enough that no sliver of it shows above the petal
             M(0,ro); arch(0,w,ro,0); L(w,h*.25);
-            C(w,h*.35,w*.86+h*.026,h*.43,w*.86,h*.5); L(s*1.12,foot-b);
-            R(w,foot-b,w,foot); R(w,foot,0,foot); L(0,foot); L(0,foot-b*1.25);
+            C(w,h*.35,w*.86+h*.026,h*.43,w*.86,h*.5); L(s*1.12,base-b);
+            R(w,base-b,w,base); R(w,base,0,base); L(0,base); L(0,base-b*1.25);
             L(w*.86-s*1.06,h*.47); C(w*.86-s*1.06+h*.029,h*.4,w-s,h*.33,w-s,h*.25);
             L(w-s,ro); arch(w-s,s,ro,b); R(s,hookEnd,0,hookEnd); R(0,hookEnd,0,ro); p.closePath();
         } else if (digit === '3') {
@@ -148,16 +149,13 @@
         });
     }
 
-    window.drawIOSLockClock = function(ctx, {top, height, paintWallpaper, date = new Date()}) {
-        layers ||= {mask:layer(), glass:layer(), edge:layer(), frost:canvas(360,720)};
+    function renderGlass(place, lift, height, paintWallpaper, date) {
         const [mask,glass,edge] = [layers.mask,layers.glass,layers.edge].map(l => l.getContext('2d'));
         for (const c of [mask,glass,edge]) {
             c.setTransform(2,0,0,2,0,0); c.globalAlpha = 1;
             c.globalCompositeOperation = 'source-over'; c.clearRect(0,0,720,HEIGHT);
         }
-        const place = (target,source,dx=0,dy=0) => target.drawImage(source,dx,dy,720,HEIGHT);
         drawMask(mask,INSET,height,date);
-        const lift = INSET-top; // wallpaper position within the layers
 
         const paintFrost = frost(paintWallpaper);
         glass.imageSmoothingQuality = edge.imageSmoothingQuality = 'high';
@@ -183,6 +181,17 @@
             strip(0,side*1.3,.9,white);
         }
         glass.globalAlpha = 1;
+    }
+
+    window.drawIOSLockClock = function(ctx, {top, height, paintWallpaper, date = new Date(), key = null}) {
+        layers ||= {mask:layer(), glass:layer(), edge:layer(), frost:canvas(360,720)};
+        const place = (target,source,dx=0,dy=0) => target.drawImage(source,dx,dy,720,HEIGHT);
+        const lift = INSET-top; // wallpaper position within the layers
+        // The glass is the costly part: keep it until the time or wallpaper (the key) changes.
+        if (key === null || key !== layers.key) {
+            renderGlass(place,lift,height,paintWallpaper,date);
+            layers.key = key;
+        }
 
         // A fine dark outline lifts the glass off the wallpaper.
         ctx.save();
