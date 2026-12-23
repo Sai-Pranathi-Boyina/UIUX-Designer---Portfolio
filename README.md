@@ -21,28 +21,47 @@ The portfolio transforms a traditional design CV into an interactive 3D studio e
 
 ---
 
+Every stop has its own address, such as `#projects/campus-connect` or `#contact`, so any part of the room can be linked.
+
+[`overview.html`](overview.html) holds the same portfolio on one readable page. It needs no JavaScript or WebGL, prints cleanly, and is where visitors land if their device cannot draw the room.
+
+---
+
 ## 🛠️ Technology Stack
 
-- **Three.js (WebGL)**: Real-time 3D rendering, PBR materials, orbit controls, and raycasting.
-- **TWEEN.js**: Smooth cubic easing camera fly-throughs and cupboard kinematics.
-- **HTML5 Canvas 2D Texture Engine**: High-fidelity dynamic canvas rendering projected onto 3D screen geometries.
-- **Blender 3D**: Optimized low-poly home office environment and character modeling.
-- **Vanilla Modern JS / CSS**: Zero heavyweight frontend dependencies, instant load times, and responsive viewports.
+- **Three.js r128 (WebGL)** and **TWEEN.js**, both served from `vendor/`, so the site needs no CDN.
+- **HTML5 Canvas 2D** textures drawn onto the laptop, monitor, phone and badges.
+- **Blender** for the home office and character.
+- **Vanilla JS and CSS**, no build step.
+
+| File | Purpose |
+| :--- | :--- |
+| `index.html` | The 3D room |
+| `room-routes.js` | Section and project links, titles, back button |
+| `room-loader.js` | Model download, progress and fallback |
+| `room-ui.css` | Loading state, entrance and bottom bars |
+| `mobile.js`, `mobile.css` | Phone and tablet layout |
+| `overview.html`, `overview.css` | The one-page portfolio |
+
+### Updating the model
+
+Visitors download `home_office.glb.gz`, a lossless copy at about a fifth of the size. After exporting a new `home_office.glb`, rebuild it and update the two byte counts in `room-loader.js`:
+
+```bash
+gzip -9 -n -k -f home_office.glb
+```
+
+### Updating project text
+
+Project copy lives in two places: `projectsData` in `index.html` (the room) and `overview.html`.
 
 ---
 
 ## 🚀 Local Development & Preview
 
-To run and preview the portfolio locally:
-
 ```bash
-# Clone the repository
 git clone https://github.com/Sai-Pranathi-Boyina/UIUX-Designer---Portfolio.git
-
-# Navigate into the project directory
 cd UIUX-Designer---Portfolio
-
-# Launch a lightweight static server
 python3 -m http.server 8000
 ```
 

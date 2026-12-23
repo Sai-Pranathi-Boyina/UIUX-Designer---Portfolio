@@ -290,7 +290,10 @@ window.createRoomLighting = function ({scene, renderer, ambientLight, keyLight, 
     const dayFill=new THREE.Color(0xf4efe7), nightFill=new THREE.Color(0x91aee8);
     let target=1, mix=1;
     const query=new URLSearchParams(location.search).get('room');
-    if(query==='day'||query==='night') target=query==='night'?1:0;
+    let saved=null;
+    try {saved=localStorage.getItem('room-mode');} catch {} // Storage can be blocked.
+    const initial=query||saved;
+    if(initial==='day'||initial==='night') target=initial==='night'?1:0;
     mix=target;
     const control=document.createElement('div');
     control.id='room-theme-toggle';
@@ -298,7 +301,8 @@ window.createRoomLighting = function ({scene, renderer, ambientLight, keyLight, 
     control.setAttribute('aria-label','Room lighting');
     control.innerHTML=`<button type="button" data-mode="day" aria-label="Day mode" title="Day mode"><svg class="theme-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button><button type="button" data-mode="night" aria-label="Night mode" title="Night mode"><svg class="theme-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/></svg></button>`;
     document.body.append(control);
-    function select(mode) {
+    function select(mode,remember=false) {
+        if(remember) try {localStorage.setItem('room-mode',mode);} catch {}
         target=mode==='night'?1:0;
         // Preserve the original Day rendering; the revised output profile is Night-only.
         renderer.outputEncoding=target?THREE.sRGBEncoding:THREE.LinearEncoding;
@@ -316,7 +320,7 @@ window.createRoomLighting = function ({scene, renderer, ambientLight, keyLight, 
         document.body.dataset.roomMode=mode;
     }
     control.querySelectorAll('button').forEach(button=>{
-        button.addEventListener('click',()=>select(button.dataset.mode));
+        button.addEventListener('click',()=>select(button.dataset.mode,true));
     });
     select(target?'night':'day');
     let appliedMix=NaN,appliedDoorAngle=NaN;

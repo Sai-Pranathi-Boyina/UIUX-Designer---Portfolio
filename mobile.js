@@ -58,11 +58,11 @@
         },
         3() {
             const p = projectsData.find(p=>p.id===activeProjectSlug);
-            if (p) return { title: p.title, back: true, html: `<img class="panel-cover" ${cover(p)}><p class="dim">${esc(p.subtitle)}</p><p>${esc(p.desc)}</p>${tags(p.highlights)}<p class="dim">Made with ${esc(p.tools.join(', '))}</p>${link(p.link,p.id==='cms-websites'?'Visit VibrantVista ↗':p.ctaText,'primary')}${p.id==='cms-websites'?link('https://dityajewellery.great-site.net','Visit Ditya Jewellery ↗'):''}` };
-            return { title: 'Projects', html: `<div class="panel-tiles">${projectsData.map(p=>`<button type="button" data-project="${esc(p.id)}"><img ${cover(p)}><strong>${esc(p.title)}</strong><small>${esc(p.subtitle)}</small></button>`).join('')}</div>${link(document.getElementById('monitor-behance-link').href,'All work on Behance ↗')}` };
+            if (p) return { title: p.title, back: true, html: `<img class="panel-cover" ${cover(p)}><p class="dim">${esc(p.subtitle)}</p><p>${esc(p.desc)}</p>${tags(p.highlights)}<p class="dim">Made with ${esc(p.tools.join(', '))}</p><a class="panel-action" href="overview.html#${esc(p.id)}">Read about this project</a>${link(p.link,p.id==='cms-websites'?'Visit VibrantVista ↗':p.ctaText,'primary')}${p.id==='cms-websites'?link('https://dityajewellery.great-site.net','Visit Ditya Jewellery ↗'):''}` };
+            return { title: 'Projects', html: `<div class="panel-tiles">${projectsData.map(p=>`<button type="button" data-project="${esc(p.id)}"><img ${cover(p)}><strong>${esc(p.title)}</strong><small>${esc(p.subtitle)}</small></button>`).join('')}</div><a class="panel-action primary" href="overview.html#work">Read about the work</a>${link(document.getElementById('monitor-behance-link').href,'All work on Behance ↗')}` };
         },
         5() {
-            return { title: 'Contact', side: true, html: `<a class="panel-action primary" href="mailto:boyinasaipranathi@gmail.com">Email me</a>${link('https://www.linkedin.com/in/sai-pranathi-boyina-193ba723b/','LinkedIn ↗')}${link('Boyina_Sai_Pranathi_CV.pdf','Resume (PDF) ↗')}${link(BEHANCE_PROFILE_URL,'Behance ↗')}` };
+            return { title: 'Contact', side: true, html: `<a class="panel-action primary" href="mailto:boyinasaipranathi@gmail.com">Email me</a>${link('https://www.linkedin.com/in/sai-pranathi-boyina-193ba723b/','LinkedIn ↗')}<a class="panel-action" href="overview.html">Portfolio on one page</a>${link('Boyina_Sai_Pranathi_CV.pdf','Resume (PDF) ↗')}${link(BEHANCE_PROFILE_URL,'Behance ↗')}` };
         }
     };
 
@@ -192,10 +192,6 @@
     dock.addEventListener('click',event=>{
         const button = event.target.closest('[data-section]');
         if (button) goToSection(Number(button.dataset.section));
-    });
-    document.querySelectorAll('.nav-link').forEach(a=>{
-        a.setAttribute('role','button'); a.tabIndex=0;
-        a.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();a.click();}});
     });
     media.addEventListener('change',()=>{syncMobilePortfolio();goToSection(currentSection);});
     sideways.addEventListener('change',()=>{ if (media.matches && currentSection === 5) setPanel(sideways.matches, true); });
