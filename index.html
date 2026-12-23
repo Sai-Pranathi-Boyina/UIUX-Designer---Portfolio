@@ -3222,31 +3222,35 @@
                 phoneFace.position.set(0, 0.0055, 0);
                 phoneFace.rotation.set(-Math.PI / 2, 0, Math.PI / 2);
                 phoneAssembly.add(phoneFace);
+                // Apple's continuous corner: as round as a circle of this radius at the diagonal,
+                // but easing into the straight sides over a slightly longer distance.
                 function phoneOutline(width, height, radius) {
-                    const x = width / 2, y = height / 2, r = radius;
+                    const x = width / 2, y = height / 2, r = radius * 1.12, h = radius * 0.408;
                     const shape = new THREE.Shape();
                     shape.moveTo(-x+r,-y); shape.lineTo(x-r,-y);
-                    shape.quadraticCurveTo(x,-y,x,-y+r); shape.lineTo(x,y-r);
-                    shape.quadraticCurveTo(x,y,x-r,y); shape.lineTo(-x+r,y);
-                    shape.quadraticCurveTo(-x,y,-x,y-r); shape.lineTo(-x,-y+r);
-                    shape.quadraticCurveTo(-x,-y,-x+r,-y);
+                    shape.bezierCurveTo(x-h,-y,x,-y+h,x,-y+r); shape.lineTo(x,y-r);
+                    shape.bezierCurveTo(x,y-h,x-h,y,x-r,y); shape.lineTo(-x+r,y);
+                    shape.bezierCurveTo(-x+h,y,-x,y-h,-x,y-r); shape.lineTo(-x,-y+r);
+                    shape.bezierCurveTo(-x,-y+h,-x+h,-y,-x+r,-y);
                     return shape;
                 }
+                // Screen radius from the iPhone Pro (62 of 402 points wide). The rest are concentric,
+                // with the same border on every side.
                 // Burgundy aluminum and color-matched glass, based on Apple's 18 Pro reference.
                 const phoneMetal = new THREE.MeshStandardMaterial({ color: 0x633744, metalness: 0.65, roughness: 0.33 });
-                const shellGeometry = new THREE.ExtrudeGeometry(phoneOutline(0.226,0.446,0.032), {
+                const shellGeometry = new THREE.ExtrudeGeometry(phoneOutline(0.226,0.436,0.0404), {
                     depth: 0.018, bevelEnabled: true, bevelSize: 0.0015,
-                    bevelThickness: 0.0015, bevelSegments: 3, curveSegments: 12, steps: 1
+                    bevelThickness: 0.0015, bevelSegments: 3, curveSegments: 20, steps: 1
                 });
                 shellGeometry.translate(0,0,-0.021);
                 const shell = new THREE.Mesh(shellGeometry,phoneMetal);
                 shell.name = 'iPhoneBurgundyFrame'; shell.castShadow = true;
                 phoneFace.add(shell);
-                const glass = new THREE.Mesh(new THREE.ShapeGeometry(phoneOutline(0.222,0.442,0.031),24),
+                const glass = new THREE.Mesh(new THREE.ShapeGeometry(phoneOutline(0.222,0.432,0.0384),24),
                     new THREE.MeshBasicMaterial({color:0x030405,side:THREE.DoubleSide}));
                 glass.name = 'iPhoneBlackBezel'; glass.position.z = -0.0005;
                 phoneFace.add(glass);
-                const phoneGeom = new THREE.ShapeGeometry(phoneOutline(0.210,0.420,0.026),24);
+                const phoneGeom = new THREE.ShapeGeometry(phoneOutline(0.210,0.420,0.0324),24);
                 const vertices = phoneGeom.attributes.position, uvs = phoneGeom.attributes.uv;
                 // Same normalized coordinates as the old screen: retain all contact hit regions.
                 for (let i=0;i<uvs.count;i++) {
@@ -3259,7 +3263,7 @@
                 phoneScreenMesh.position.z = 0.0005;
                 phoneFace.add(phoneScreenMesh);
                 // The back is visible while the phone rests face-down.
-                const phoneBack = new THREE.Mesh(new THREE.ShapeGeometry(phoneOutline(0.220,0.440,0.030),24),
+                const phoneBack = new THREE.Mesh(new THREE.ShapeGeometry(phoneOutline(0.220,0.430,0.0374),24),
                     new THREE.MeshStandardMaterial({color:0x512b37,metalness:0.22,roughness:0.42,side:THREE.DoubleSide}));
                 phoneBack.name = 'iPhone18ProBurgundyBack';
                 phoneBack.position.z = -0.023;
@@ -3282,7 +3286,7 @@
                 phoneEngraving.rotation.y = Math.PI;
                 phoneEngraving.position.set(0,0,-0.0232);
                 phoneFace.add(phoneEngraving);
-                const cameraPlateGeometry = new THREE.ExtrudeGeometry(phoneOutline(0.202,0.124,0.026),{
+                const cameraPlateGeometry = new THREE.ExtrudeGeometry(phoneOutline(0.202,0.124,0.031),{
                     depth:0.004,bevelEnabled:true,bevelSize:0.002,bevelThickness:0.001,
                     bevelSegments:2,curveSegments:12,steps:1
                 });
