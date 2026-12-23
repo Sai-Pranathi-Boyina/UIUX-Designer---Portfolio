@@ -1,34 +1,18 @@
-/* Fetches the office model with real progress. The .gz is a lossless copy of
-   home_office.glb (`gzip -9 -n -k home_office.glb`), about a fifth of its size. */
+/* Fetches the office model and reports real progress (0 to 1). */
 window.loadRoomModel = async function (onProgress) {
-    async function download(url, expected) {
-        const response = await fetch(url);
-        if (!response.ok) throw new Error(`${url}: ${response.status}`);
-        const reader = response.body.getReader(), chunks = [];
-        let received = 0;
-        for (;;) {
-            const {done, value} = await reader.read();
-            if (done) break;
-            chunks.push(value);
-            received += value.length;
-            onProgress(Math.min(1, received / expected));
-        }
-        return new Blob(chunks);
+    // Hosts compress the model in transit, so Content-Length is not the unpacked size.
+    const size = 9506012;
+    const response = await fetch('home_office.glb');
+    if (!response.ok) throw new Error(`home_office.glb: ${response.status}`);
+    const reader = response.body.getReader(), chunks = [];
+    let received = 0;
+    for (;;) {
+        const {done, value} = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        received += value.length;
+        onProgress(Math.min(1, received / size));
     }
-    async function read() {
-        if (typeof DecompressionStream === 'function') {
-            try {
-                const packed = await download('home_office.glb.gz', 2110604);
-                // Some hosts unpack .gz files in transit, so look at the bytes.
-                const [a, b] = new Uint8Array(await packed.slice(0, 2).arrayBuffer());
-                if (a !== 0x1f || b !== 0x8b) return packed.arrayBuffer();
-                return await new Response(packed.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-            } catch (error) {
-                console.warn('Compressed room unavailable, loading the original.', error);
-            }
-        }
-        return (await download('home_office.glb', 9506012)).arrayBuffer();
-    }
-    const buffer = await read();
+    const buffer = await new Blob(chunks).arrayBuffer();
     return new Promise((resolve, reject) => new THREE.GLTFLoader().parse(buffer, './', resolve, reject));
 };

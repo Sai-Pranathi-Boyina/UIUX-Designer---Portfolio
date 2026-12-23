@@ -38,18 +38,14 @@ Every stop has its own address, such as `#projects/campus-connect` or `#contact`
 | :--- | :--- |
 | `index.html` | The 3D room |
 | `room-routes.js` | Section and project links, titles, back button |
-| `room-loader.js` | Model download, progress and fallback |
+| `room-loader.js` | Model download with progress |
 | `room-ui.css` | Loading state, entrance and bottom bars |
 | `mobile.js`, `mobile.css` | Phone and tablet layout |
 | `overview.html`, `overview.css` | The one-page portfolio |
 
 ### Updating the model
 
-Visitors download `home_office.glb.gz`, a lossless copy at about a fifth of the size. After exporting a new `home_office.glb`, rebuild it and update the two byte counts in `room-loader.js`:
-
-```bash
-gzip -9 -n -k -f home_office.glb
-```
+Replace `home_office.glb`, then update its byte count in `room-loader.js` so the progress bar stays accurate.
 
 ### Updating project text
 
